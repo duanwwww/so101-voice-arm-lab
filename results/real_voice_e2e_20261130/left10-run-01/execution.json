@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "status": "stopped_holding",
+  "plan": {
+    "operation": "pick_transfer_place",
+    "object": "blue",
+    "frame": "robot_base",
+    "moves": [
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 10.0
+      }
+    ],
+    "place": "table"
+  },
+  "prepared_sha256": "1f637f3dc1b2a986bac00b03e6d285686c15393ebb143a7e8357653223b40882",
+  "events": [
+    {
+      "utc": "2026-11-29T19:22:35.966753+00:00",
+      "monotonic_s": 1371918.89,
+      "kind": "execute_preflight",
+      "fixed": {
+        "frames": 3,
+        "median_center_px": [
+          292.0,
+          166.0
+        ],
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 520.0,
+        "area_ratio_to_reference": 1.0,
+        "reference": {
+          "center_px": [
+            292.0,
+            166.0
+          ],
+          "box_xywh": [
+            281,
+            152,
+            20,
+            26
+          ],
+          "box_area_px": 520,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\execute-fixed-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\execute-fixed-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\execute-fixed-3.jpg"
+        ]
+      },
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          270.0,
+          259.0
+        ],
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 5475.0,
+        "area_ratio_to_reference": 0.9864864864864865,
+        "reference": {
+          "center_px": [
+            270.0,
+            259.0
+          ],
+          "box_xywh": [
+            235,
+            223,
+            75,
+            74
+          ],
+          "box_area_px": 5550,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\execute-wrist-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\execute-wrist-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\execute-wrist-3.jpg"
+        ]
+      }
+    },
+    {
+      "utc": "2026-11-29T19:22:41.916800+00:00",
+      "monotonic_s": 1371924.843,
+      "kind": "hold_adopted",
+      "baseline_fk_mm": [
+        257.1521144314138,
+        2.541542167542583,
+        6.122015391411925
+      ],
+      "state": {
+        "state": "ENGAGED_HOLD",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": true,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1371924.828,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2121,
+            "shoulder_lift": 1843,
+            "elbow_flex": 2718,
+            "wrist_flex": 2077,
+            "wrist_roll": 2155,
+            "gripper": 2323
+          },
+          "goal_raw": {
+            "shoulder_pan": 2122,
+            "shoulder_lift": 1837,
+            "elbow_flex": 2703,
+            "wrist_flex": 2073,
+            "wrist_roll": 2155,
+            "gripper": 2328
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 49,
+            "shoulder_lift": 49,
+            "elbow_flex": 49,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 26,
+            "elbow_flex": 27,
+            "wrist_flex": 24,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2122,
+          "shoulder_lift": 1837,
+          "elbow_flex": 2703,
+          "wrist_flex": 2073,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "gripper_goal_raw": 2328,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:22:44.156627+00:00",
+      "monotonic_s": 1371927.078,
+      "kind": "finished",
+      "status": "stopped_holding",
+      "message": "RuntimeError: Unexpected held state: PAUSED_HOLD"
+    }
+  ],
+  "message": "RuntimeError: Unexpected held state: PAUSED_HOLD"
+}

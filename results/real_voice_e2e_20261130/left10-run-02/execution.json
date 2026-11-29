@@ -1,0 +1,243 @@
+{
+  "schema_version": 1,
+  "status": "stopped_holding",
+  "plan": {
+    "operation": "pick_transfer_place",
+    "object": "blue",
+    "frame": "robot_base",
+    "moves": [
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 10.0
+      }
+    ],
+    "place": "table"
+  },
+  "prepared_sha256": "bec413e9d670a844e6f45595f8b2129408048d9c74b365d52989907680bb01fe",
+  "events": [
+    {
+      "utc": "2026-11-29T19:36:09.263384+00:00",
+      "monotonic_s": 1372732.187,
+      "kind": "execute_preflight",
+      "fixed": {
+        "frames": 3,
+        "median_center_px": [
+          293.0,
+          163.0
+        ],
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 513.0,
+        "area_ratio_to_reference": 1.0,
+        "reference": {
+          "center_px": [
+            293.0,
+            163.0
+          ],
+          "box_xywh": [
+            282,
+            151,
+            19,
+            27
+          ],
+          "box_area_px": 513,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\execute-fixed-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\execute-fixed-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\execute-fixed-3.jpg"
+        ]
+      },
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          285.0,
+          243.0
+        ],
+        "center_distance_from_reference_px": 1.4142135623730951,
+        "maximum_frame_spread_px": 1.0,
+        "median_box_area_px": 7387.0,
+        "area_ratio_to_reference": 1.0113636363636365,
+        "reference": {
+          "center_px": [
+            286.0,
+            242.0
+          ],
+          "box_xywh": [
+            243,
+            202,
+            88,
+            83
+          ],
+          "box_area_px": 7304,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\execute-wrist-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\execute-wrist-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\execute-wrist-3.jpg"
+        ]
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.696929+00:00",
+      "monotonic_s": 1372735.625,
+      "kind": "hold_adopted",
+      "baseline_fk_mm": [
+        252.6245682006852,
+        3.117867088898819,
+        -16.29987402989866
+      ],
+      "state": {
+        "state": "ENGAGED_HOLD",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": true,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372735.609,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2321
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2328
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 25,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "gripper_goal_raw": 2328,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.842489+00:00",
+      "monotonic_s": 1372738.765,
+      "kind": "grip_verified",
+      "gripper_goal_raw": 2240,
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          272.0,
+          245.0
+        ],
+        "center_distance_from_reference_px": 3.605551275463989,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 7650.0,
+        "area_ratio_to_reference": 0.84849157054126,
+        "reference": {
+          "center_px": [
+            270.0,
+            242.0
+          ],
+          "box_xywh": [
+            222,
+            197,
+            98,
+            92
+          ],
+          "box_area_px": 9016,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\grip-verified-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\grip-verified-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-02\\frames\\grip-verified-3.jpg"
+        ]
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:16.006545+00:00",
+      "monotonic_s": 1372738.921,
+      "kind": "finished",
+      "status": "stopped_holding",
+      "message": "RuntimeError: Bridge fault: Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}"
+    }
+  ],
+  "message": "RuntimeError: Bridge fault: Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}"
+}

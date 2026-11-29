@@ -118,6 +118,7 @@ class BridgeClient:
             str(course_python), "-u", str(ROOT / "scripts" / "real_task_bridge.py"),
             "--port", port, "--id", robot_id, "--out", str(bridge_log),
             "--recover-transient-gripper-status",
+            "--recover-transient-voltage-status",
         ]
         self.process = subprocess.Popen(
             command, cwd=ROOT, stdin=subprocess.PIPE, stdout=subprocess.PIPE,

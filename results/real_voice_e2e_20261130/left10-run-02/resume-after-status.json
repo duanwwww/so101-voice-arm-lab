@@ -1,0 +1,593 @@
+{
+  "schema_version": 1,
+  "status": "completed_visual_unmeasured",
+  "events": [
+    {
+      "utc": "2026-11-29T19:39:32.602106+00:00",
+      "monotonic_s": 1372935.515,
+      "kind": "resume_preflight",
+      "fixed": {
+        "frames": 3,
+        "median_center_px": [
+          293.0,
+          161.0
+        ],
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 1.0,
+        "median_box_area_px": 494.0,
+        "area_ratio_to_reference": 1.0,
+        "reference": {
+          "center_px": [
+            293.0,
+            161.0
+          ],
+          "box_xywh": [
+            282,
+            149,
+            19,
+            26
+          ],
+          "box_area_px": 494,
+          "truncated": false
+        },
+        "evidence": [
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-fixed-1.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-fixed-2.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-fixed-3.jpg"
+        ]
+      },
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          272.0,
+          246.0
+        ],
+        "center_distance_from_reference_px": 4.47213595499958,
+        "maximum_frame_spread_px": 1.0,
+        "median_box_area_px": 7560.0,
+        "area_ratio_to_reference": 0.8385093167701864,
+        "reference": {
+          "center_px": [
+            270.0,
+            242.0
+          ],
+          "box_xywh": [
+            222,
+            197,
+            98,
+            92
+          ],
+          "box_area_px": 9016,
+          "truncated": false
+        },
+        "evidence": [
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-wrist-1.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-wrist-2.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-wrist-3.jpg"
+        ]
+      }
+    },
+    {
+      "utc": "2026-11-29T19:39:35.871759+00:00",
+      "monotonic_s": 1372938.796,
+      "kind": "closed_hold_adopted",
+      "baseline_fk_mm": [
+        252.6245682006852,
+        3.117867088898819,
+        -16.29987402989866
+      ],
+      "current_fk_mm": [
+        253.00272978342275,
+        3.12570137192253,
+        -16.053138272736746
+      ],
+      "gripper_goal_raw": 2240,
+      "contact_lag_raw": 14
+    },
+    {
+      "utc": "2026-11-29T19:39:41.473167+00:00",
+      "monotonic_s": 1372944.39,
+      "kind": "lift_verified",
+      "encoder_fk_delta_mm": [
+        3.401137943052504,
+        -0.2634597302694388,
+        4.8384893784631515
+      ],
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          272.0,
+          250.0
+        ],
+        "center_distance_from_reference_px": 8.246211251235321,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 7920.0,
+        "area_ratio_to_reference": 0.878438331854481,
+        "reference": {
+          "center_px": [
+            270.0,
+            242.0
+          ],
+          "box_xywh": [
+            222,
+            197,
+            98,
+            92
+          ],
+          "box_area_px": 9016,
+          "truncated": false
+        },
+        "evidence": [
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-lift-1.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-lift-2.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-lift-3.jpg"
+        ]
+      }
+    },
+    {
+      "utc": "2026-11-29T19:39:45.169994+00:00",
+      "monotonic_s": 1372948.093,
+      "kind": "segment_observed",
+      "index": 1,
+      "requested_delta_mm": [
+        0.0,
+        10.0,
+        0.0
+      ],
+      "before_fk_mm": [
+        256.40386772647526,
+        2.862241641653091,
+        -11.214648894273594
+      ],
+      "after_fk_mm": [
+        256.1674138765922,
+        10.536898495897226,
+        -11.214648894273552
+      ],
+      "target_fk_mm": [
+        256.40386772647526,
+        12.86224164165309,
+        -11.214648894273594
+      ],
+      "xy_error_mm": [
+        0.2364538498830484,
+        2.3253431457558644
+      ],
+      "xy_error_norm_mm": 2.3373342013153136,
+      "residual_used": false
+    },
+    {
+      "utc": "2026-11-29T19:39:45.712373+00:00",
+      "monotonic_s": 1372948.625,
+      "kind": "transfer_grip_verified",
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          272.0,
+          250.0
+        ],
+        "center_distance_from_reference_px": 8.246211251235321,
+        "maximum_frame_spread_px": 1.0,
+        "median_box_area_px": 7830.0,
+        "area_ratio_to_reference": 0.8684560780834073,
+        "reference": {
+          "center_px": [
+            270.0,
+            242.0
+          ],
+          "box_xywh": [
+            222,
+            197,
+            98,
+            92
+          ],
+          "box_area_px": 9016,
+          "truncated": false
+        },
+        "evidence": [
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-transfer-1.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-transfer-2.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-transfer-3.jpg"
+        ]
+      },
+      "encoder_fk_mm": [
+        256.1674138765922,
+        10.536898495897226,
+        -11.214648894273552
+      ]
+    },
+    {
+      "utc": "2026-11-29T19:39:45.714374+00:00",
+      "monotonic_s": 1372948.64,
+      "kind": "placement_height_residual",
+      "attempt": 1,
+      "current_fk_mm": [
+        256.1674138765922,
+        10.536898495897226,
+        -11.214648894273552
+      ],
+      "baseline_z_mm": -16.29987402989866,
+      "error_mm": -5.085225135625109,
+      "command_mm": -5.085225135625109
+    },
+    {
+      "utc": "2026-11-29T19:39:51.357899+00:00",
+      "monotonic_s": 1372954.281,
+      "kind": "placement_height_residual",
+      "attempt": 2,
+      "current_fk_mm": [
+        255.3806096544819,
+        10.493999136892434,
+        -12.36106305364977
+      ],
+      "baseline_z_mm": -16.29987402989866,
+      "error_mm": -3.93881097624889,
+      "command_mm": -3.93881097624889
+    },
+    {
+      "utc": "2026-11-29T19:39:56.110893+00:00",
+      "monotonic_s": 1372959.031,
+      "kind": "placement_height_residual",
+      "attempt": 3,
+      "current_fk_mm": [
+        253.8329071051961,
+        10.740392876916065,
+        -15.947838627379168
+      ],
+      "baseline_z_mm": -16.29987402989866,
+      "error_mm": -0.3520354025194923,
+      "command_mm": null
+    },
+    {
+      "utc": "2026-11-29T19:39:56.733544+00:00",
+      "monotonic_s": 1372959.656,
+      "kind": "support_evidence",
+      "fixed": {
+        "frames": 3,
+        "median_center_px": [
+          294.0,
+          157.0
+        ],
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 468.0,
+        "area_ratio_to_reference": 1.0,
+        "reference": {
+          "center_px": [
+            294.0,
+            157.0
+          ],
+          "box_xywh": [
+            284,
+            144,
+            18,
+            26
+          ],
+          "box_area_px": 468,
+          "truncated": false
+        },
+        "evidence": [
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-support-1.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-support-2.jpg",
+          "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-support-3.jpg"
+        ]
+      },
+      "encoder_fk_mm": [
+        253.8329071051961,
+        10.740392876916065,
+        -15.947838627379168
+      ]
+    },
+    {
+      "utc": "2026-11-29T19:40:06.622600+00:00",
+      "monotonic_s": 1372969.546,
+      "kind": "finished",
+      "status": "completed_visual_unmeasured",
+      "message": "Voice task completed after one cleared transient wrist-roll voltage bit"
+    }
+  ],
+  "plan": {
+    "operation": "pick_transfer_place",
+    "object": "blue",
+    "frame": "robot_base",
+    "moves": [
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 10.0
+      }
+    ],
+    "place": "table"
+  },
+  "prior_status": "single cleared wrist_roll voltage bit",
+  "message": "Voice task completed after one cleared transient wrist-roll voltage bit",
+  "transcript": "把蓝色木块向左移动10毫米，然后放下。",
+  "lift_encoder_fk_delta_mm": [
+    3.401137943052504,
+    -0.2634597302694388,
+    4.8384893784631515
+  ],
+  "transfer": {
+    "state": {
+      "state": "ENGAGED_HOLD",
+      "armed": true,
+      "fault": null,
+      "torque_may_be_enabled": true,
+      "adoption_observe_only": false,
+      "arm_only_ignore_gripper_status": false,
+      "isolated_gripper_status_count": 0,
+      "recover_transient_gripper_status": true,
+      "recovered_gripper_status_count": 0,
+      "actual": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372948.046,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2097,
+          "shoulder_lift": 1952,
+          "elbow_flex": 2687,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2251
+        },
+        "goal_raw": {
+          "shoulder_pan": 2093,
+          "shoulder_lift": 1923,
+          "elbow_flex": 2643,
+          "wrist_flex": 2030,
+          "wrist_roll": 2154,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 49,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 32,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      },
+      "goals_raw": {
+        "shoulder_pan": 2093,
+        "shoulder_lift": 1923,
+        "elbow_flex": 2643,
+        "wrist_flex": 2030,
+        "wrist_roll": 2154,
+        "gripper": 2240
+      },
+      "gripper_goal_raw": 2240,
+      "active": null,
+      "pause_reason": null,
+      "pause_strategy": null,
+      "last_endpoint_evidence": null,
+      "static_compensation_blocked": false,
+      "fault_snapshot": null,
+      "calibration_raw": {
+        "shoulder_pan": {
+          "min": 820,
+          "max": 3445
+        },
+        "shoulder_lift": {
+          "min": 792,
+          "max": 3206
+        },
+        "elbow_flex": {
+          "min": 904,
+          "max": 3102
+        },
+        "wrist_flex": {
+          "min": 919,
+          "max": 3204
+        },
+        "wrist_roll": {
+          "min": 0,
+          "max": 4095
+        },
+        "gripper": {
+          "min": 2043,
+          "max": 3506
+        }
+      },
+      "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+    },
+    "transport_origin_fk_mm": [
+      256.40386772647526,
+      2.862241641653091,
+      -11.214648894273594
+    ],
+    "segments": [
+      {
+        "index": 1,
+        "requested_delta_mm": [
+          0.0,
+          10.0,
+          0.0
+        ],
+        "before_fk_mm": [
+          256.40386772647526,
+          2.862241641653091,
+          -11.214648894273594
+        ],
+        "after_fk_mm": [
+          256.1674138765922,
+          10.536898495897226,
+          -11.214648894273552
+        ],
+        "target_fk_mm": [
+          256.40386772647526,
+          12.86224164165309,
+          -11.214648894273594
+        ],
+        "xy_error_mm": [
+          0.2364538498830484,
+          2.3253431457558644
+        ],
+        "xy_error_norm_mm": 2.3373342013153136,
+        "residual_used": false,
+        "final_xy_error_norm_mm": 2.3373342013153136
+      }
+    ],
+    "target_fk_mm": [
+      256.40386772647526,
+      12.86224164165309,
+      -11.214648894273594
+    ]
+  },
+  "final_state": {
+    "state": "OPEN_HOLD",
+    "armed": true,
+    "fault": null,
+    "torque_may_be_enabled": true,
+    "adoption_observe_only": false,
+    "arm_only_ignore_gripper_status": false,
+    "isolated_gripper_status_count": 0,
+    "recover_transient_gripper_status": true,
+    "recovered_gripper_status_count": 0,
+    "actual": {
+      "status": {
+        "shoulder_pan": 0,
+        "shoulder_lift": 0,
+        "elbow_flex": 0,
+        "wrist_flex": 0,
+        "wrist_roll": 0,
+        "gripper": 0
+      },
+      "sampled_mono": 1372968.828,
+      "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+      "raw": {
+        "shoulder_pan": 2096,
+        "shoulder_lift": 1971,
+        "elbow_flex": 2682,
+        "wrist_flex": 2037,
+        "wrist_roll": 2155,
+        "gripper": 2325
+      },
+      "goal_raw": {
+        "shoulder_pan": 2093,
+        "shoulder_lift": 1949,
+        "elbow_flex": 2633,
+        "wrist_flex": 2023,
+        "wrist_roll": 2154,
+        "gripper": 2328
+      },
+      "torque": {
+        "shoulder_pan": 1,
+        "shoulder_lift": 1,
+        "elbow_flex": 1,
+        "wrist_flex": 1,
+        "wrist_roll": 1,
+        "gripper": 1
+      },
+      "voltage_raw": {
+        "shoulder_pan": 48,
+        "shoulder_lift": 48,
+        "elbow_flex": 48,
+        "wrist_flex": 48,
+        "wrist_roll": 48,
+        "gripper": 48
+      },
+      "temperature_raw": {
+        "shoulder_pan": 23,
+        "shoulder_lift": 24,
+        "elbow_flex": 32,
+        "wrist_flex": 25,
+        "wrist_roll": 23,
+        "gripper": 24
+      }
+    },
+    "goals_raw": {
+      "shoulder_pan": 2093,
+      "shoulder_lift": 1949,
+      "elbow_flex": 2633,
+      "wrist_flex": 2023,
+      "wrist_roll": 2154,
+      "gripper": 2328
+    },
+    "gripper_goal_raw": 2328,
+    "active": null,
+    "pause_reason": null,
+    "pause_strategy": null,
+    "last_endpoint_evidence": null,
+    "static_compensation_blocked": false,
+    "fault_snapshot": null,
+    "calibration_raw": {
+      "shoulder_pan": {
+        "min": 820,
+        "max": 3445
+      },
+      "shoulder_lift": {
+        "min": 792,
+        "max": 3206
+      },
+      "elbow_flex": {
+        "min": 904,
+        "max": 3102
+      },
+      "wrist_flex": {
+        "min": 919,
+        "max": 3204
+      },
+      "wrist_roll": {
+        "min": 0,
+        "max": 4095
+      },
+      "gripper": {
+        "min": 2043,
+        "max": 3506
+      }
+    },
+    "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+  },
+  "final_fixed": {
+    "frames": 3,
+    "median_center_px": [
+      294.0,
+      152.0
+    ],
+    "center_distance_from_reference_px": 5.0,
+    "maximum_frame_spread_px": 0.0,
+    "median_box_area_px": 475.0,
+    "area_ratio_to_reference": 1.014957264957265,
+    "reference": {
+      "center_px": [
+        294.0,
+        157.0
+      ],
+      "box_xywh": [
+        284,
+        144,
+        18,
+        26
+      ],
+      "box_area_px": 468,
+      "truncated": false
+    },
+    "evidence": [
+      "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-final-1.jpg",
+      "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-final-2.jpg",
+      "results\\real_voice_e2e_20261130\\left10-run-02\\frames\\resume-status-final-3.jpg"
+    ]
+  }
+}

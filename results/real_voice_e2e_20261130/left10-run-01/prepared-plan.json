@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "status": "ready_for_execute",
+  "created_utc": "2026-11-29T19:22:25.029805+00:00",
+  "audio_path": "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10.wav",
+  "audio_sha256": "829aa984534526e685549cf83d3aa43d2b776101f841f1a01cbe8a47cbceff17",
+  "prompt_sha256": "d15dc67d2a95abf3c2acf93b8b310852b7882550330bf84180ec3c37577a3ee8",
+  "planner_model": "deepseek-reasoner",
+  "transcript": "把蓝色木块向左移动10毫米，然后放下。",
+  "raw_plan": {
+    "operation": "pick_transfer_place",
+    "object": "blue",
+    "frame": "robot_base",
+    "moves": [
+      {
+        "direction": "left",
+        "value": 10,
+        "unit": "mm"
+      }
+    ],
+    "place": "table"
+  },
+  "normalized_plan": {
+    "operation": "pick_transfer_place",
+    "object": "blue",
+    "frame": "robot_base",
+    "moves": [
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 10.0
+      }
+    ],
+    "place": "table"
+  },
+  "planner_payload_sha256": "aca2837db81bc5d029c1c9aaef9a1eea7ff675f76e079e3dfe1d29621930124b",
+  "fixed_url": "http://127.0.0.1:8782/stream.mjpg",
+  "wrist_url": "http://127.0.0.1:8780/stream.mjpg",
+  "fixed_reference": {
+    "center_px": [
+      292.0,
+      166.0
+    ],
+    "box_xywh": [
+      281,
+      152,
+      20,
+      26
+    ],
+    "box_area_px": 520,
+    "truncated": false
+  },
+  "wrist_reference": {
+    "center_px": [
+      270.0,
+      259.0
+    ],
+    "box_xywh": [
+      235,
+      223,
+      75,
+      74
+    ],
+    "box_area_px": 5550,
+    "truncated": false
+  },
+  "prepare_camera_evidence": {
+    "fixed": {
+      "frames": 3,
+      "median_center_px": [
+        292.0,
+        166.0
+      ],
+      "center_distance_from_reference_px": 0.0,
+      "maximum_frame_spread_px": 0.0,
+      "median_box_area_px": 520.0,
+      "area_ratio_to_reference": 1.0,
+      "reference": {
+        "center_px": [
+          292.0,
+          166.0
+        ],
+        "box_xywh": [
+          281,
+          152,
+          20,
+          26
+        ],
+        "box_area_px": 520,
+        "truncated": false
+      },
+      "evidence": [
+        "results\\real_voice_e2e_20261130\\left10-run-01\\frames\\prepare-fixed-1.jpg",
+        "results\\real_voice_e2e_20261130\\left10-run-01\\frames\\prepare-fixed-2.jpg",
+        "results\\real_voice_e2e_20261130\\left10-run-01\\frames\\prepare-fixed-3.jpg"
+      ]
+    },
+    "wrist": {
+      "frames": 3,
+      "median_center_px": [
+        270.0,
+        259.0
+      ],
+      "center_distance_from_reference_px": 0.0,
+      "maximum_frame_spread_px": 0.0,
+      "median_box_area_px": 5475.0,
+      "area_ratio_to_reference": 0.9864864864864865,
+      "reference": {
+        "center_px": [
+          270.0,
+          259.0
+        ],
+        "box_xywh": [
+          235,
+          223,
+          75,
+          74
+        ],
+        "box_area_px": 5550,
+        "truncated": false
+      },
+      "evidence": [
+        "results\\real_voice_e2e_20261130\\left10-run-01\\frames\\prepare-wrist-1.jpg",
+        "results\\real_voice_e2e_20261130\\left10-run-01\\frames\\prepare-wrist-2.jpg",
+        "results\\real_voice_e2e_20261130\\left10-run-01\\frames\\prepare-wrist-3.jpg"
+      ]
+    }
+  },
+  "scope": "unique blue block prealigned in current open jaws",
+  "model_call_provenance": "same-turn live call; copied without re-calling",
+  "integrity_sha256": "28e20e489d315db0959609e6adfac140f36c1aaaf47ef3f8183d1c54c18110d5"
+}

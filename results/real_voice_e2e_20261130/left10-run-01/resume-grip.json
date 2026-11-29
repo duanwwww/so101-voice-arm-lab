@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "stopped_holding",
+  "plan": {
+    "operation": "pick_transfer_place",
+    "object": "blue",
+    "frame": "robot_base",
+    "moves": [
+      {
+        "dx_mm": 0.0,
+        "dy_mm": 10.0
+      }
+    ],
+    "place": "table"
+  },
+  "prior_execution_sha256": "4ee5f4dd4cd80cb2ba4427a7eafb6025928fc53bc3761c22d7fcdce282deb99e",
+  "events": [
+    {
+      "utc": "2026-11-29T19:26:36.064730+00:00",
+      "monotonic_s": 1372158.984,
+      "kind": "resume_preflight",
+      "fixed": {
+        "frames": 3,
+        "median_center_px": [
+          291.0,
+          166.0
+        ],
+        "center_distance_from_reference_px": 1.0,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 520.0,
+        "area_ratio_to_reference": 1.0,
+        "reference": {
+          "center_px": [
+            292.0,
+            166.0
+          ],
+          "box_xywh": [
+            281,
+            152,
+            20,
+            26
+          ],
+          "box_area_px": 520,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\resume-fixed-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\resume-fixed-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\resume-fixed-3.jpg"
+        ]
+      },
+      "wrist": {
+        "frames": 3,
+        "median_center_px": [
+          270.0,
+          259.0
+        ],
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 0.0,
+        "median_box_area_px": 5400.0,
+        "area_ratio_to_reference": 0.972972972972973,
+        "reference": {
+          "center_px": [
+            270.0,
+            259.0
+          ],
+          "box_xywh": [
+            235,
+            223,
+            75,
+            74
+          ],
+          "box_area_px": 5550,
+          "truncated": false
+        },
+        "evidence": [
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\resume-wrist-1.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\resume-wrist-2.jpg",
+          "D:\\Learning\\HW\\Myron\\LeRobot\\voice_arm_lab\\results\\real_voice_e2e_20261130\\left10-run-01\\frames\\resume-wrist-3.jpg"
+        ]
+      },
+      "retry_close_raw": 18
+    },
+    {
+      "utc": "2026-11-29T19:26:40.082749+00:00",
+      "monotonic_s": 1372163.0,
+      "kind": "finished",
+      "status": "stopped_holding",
+      "message": "RuntimeError: Unexpected held state: PAUSED_HOLD"
+    }
+  ],
+  "message": "RuntimeError: Unexpected held state: PAUSED_HOLD"
+}

@@ -1,0 +1,4068 @@
+{
+  "schema_version": 1,
+  "date_local": "2026-11-30",
+  "analysis": "Offline analysis of saved real empty-gripper motions and saved images; no additional hardware or model calls",
+  "calibration_accepted": false,
+  "usable_for_motion": false,
+  "independent_physical_accuracy_verified": false,
+  "source_files": [
+    {
+      "path": "outputs/hardware/20261130/turn-probe-real-03/samples.json",
+      "sha256": "11b9fae4a43cd282b6c8bbfa21b8551af33dbe9c374424ab6558aeb1e62acfe1",
+      "sample_count": 2
+    },
+    {
+      "path": "outputs/hardware/20261130/turn-probe-real-04/samples.json",
+      "sha256": "728723e276b3f46341e787e7e1fe69734376ac8c0a44bf743f17d624fde7d87a",
+      "sample_count": 2
+    },
+    {
+      "path": "outputs/hardware/20261130/turn-probe-real-05/samples.json",
+      "sha256": "1d7fe9d134426f1ab46af163ae4371186c647529237a6da5a35e7fb4b7ae9195",
+      "sample_count": 4
+    },
+    {
+      "path": "results/real_turn_development_20261130.json",
+      "sha256": "66c03d8b8ad9d99053a9ebafec53a1a64ba5a1437b4c8dc99c16573e3ff30a6d",
+      "motion_receipts": 11
+    }
+  ],
+  "unmodified_thresholds": {
+    "max_radius_mm": 20.0,
+    "max_height_change_mm": 3.0,
+    "max_rotation_change_deg": 5.0,
+    "max_validation_error_mm": 3.0,
+    "max_condition_number": 15.0,
+    "min_axis_excitation_mm": 2.0,
+    "minimum_fit_count": 3,
+    "minimum_check_count": 1
+  },
+  "prespecified_chronological_attempts": [
+    {
+      "run": "turn-probe-real-03",
+      "fit_sample_ids": [
+        "turn-probe-real-03:start-open",
+        "turn-probe-real-03:response-x8"
+      ],
+      "check_sample_ids": [],
+      "status": "rejected",
+      "reason": "Need >=3 fit poses and >=1 independent check pose",
+      "diagnostics": {
+        "max_radius_mm": 4.593817580117778,
+        "max_height_change_mm": 9.482121516981177,
+        "max_orientation_change_deg": 2.37362637362879,
+        "required_min_fit_count": 3,
+        "required_min_check_count": 1
+      }
+    },
+    {
+      "run": "turn-probe-real-04",
+      "fit_sample_ids": [
+        "turn-probe-real-04:start-open",
+        "turn-probe-real-04:response-y8-height-0"
+      ],
+      "check_sample_ids": [],
+      "status": "rejected",
+      "reason": "Need >=3 fit poses and >=1 independent check pose",
+      "diagnostics": {
+        "max_radius_mm": 2.3638167117636915,
+        "max_height_change_mm": 3.816178669354492,
+        "max_orientation_change_deg": 1.1428571428646481,
+        "required_min_fit_count": 3,
+        "required_min_check_count": 1
+      }
+    },
+    {
+      "run": "turn-probe-real-05",
+      "fit_sample_ids": [
+        "turn-probe-real-05:start-open",
+        "turn-probe-real-05:response-y8",
+        "turn-probe-real-05:response-xminus8"
+      ],
+      "check_sample_ids": [
+        "turn-probe-real-05:response-yminus8"
+      ],
+      "status": "rejected",
+      "reason": "Calibration samples changed tool height",
+      "diagnostics": {
+        "max_radius_mm": 5.768647336738792,
+        "max_height_change_mm": 4.5090356038375585,
+        "max_orientation_change_deg": 1.3447952136433203,
+        "required_min_fit_count": 3,
+        "required_min_check_count": 1,
+        "min_axis_excitation_mm": 1.719694903658762
+      }
+    }
+  ],
+  "pooled_exploratory_search": {
+    "candidate_splits": 280,
+    "accepted_splits": 0,
+    "rejection_counts": {
+      "Calibration samples changed tool height": 280
+    },
+    "reference_height_neighborhoods": [
+      {
+        "reference": "turn-probe-real-03:start-open",
+        "samples_within_3mm_height": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "count": 3
+      },
+      {
+        "reference": "turn-probe-real-03:response-x8",
+        "samples_within_3mm_height": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "count": 2
+      },
+      {
+        "reference": "turn-probe-real-04:start-open",
+        "samples_within_3mm_height": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "count": 2
+      },
+      {
+        "reference": "turn-probe-real-04:response-y8-height-0",
+        "samples_within_3mm_height": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "count": 1
+      },
+      {
+        "reference": "turn-probe-real-05:start-open",
+        "samples_within_3mm_height": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "count": 3
+      },
+      {
+        "reference": "turn-probe-real-05:response-y8",
+        "samples_within_3mm_height": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "count": 3
+      },
+      {
+        "reference": "turn-probe-real-05:response-xminus8",
+        "samples_within_3mm_height": [
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "count": 2
+      },
+      {
+        "reference": "turn-probe-real-05:response-yminus8",
+        "samples_within_3mm_height": [
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "count": 2
+      }
+    ],
+    "split_results": [
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-03:response-x8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-xminus8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:start-open",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:response-y8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-03:response-x8"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-04:response-y8-height-0"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      },
+      {
+        "fit_sample_ids": [
+          "turn-probe-real-05:response-y8",
+          "turn-probe-real-05:response-xminus8",
+          "turn-probe-real-05:response-yminus8"
+        ],
+        "check_sample_ids": [
+          "turn-probe-real-05:start-open"
+        ],
+        "status": "rejected",
+        "reason": "Calibration samples changed tool height"
+      }
+    ],
+    "selection_note": "Exploratory completeness audit only. No thresholds widened; no accepted subset selected."
+  },
+  "y_axis_response": [
+    {
+      "from": "turn-probe-real-05:start-open",
+      "to": "turn-probe-real-05:response-y8",
+      "actual_fk_delta_mm": [
+        -0.06632968634119152,
+        5.240702045964423,
+        -2.6645352591003757e-14
+      ],
+      "wrist_delta_px": [
+        14.0,
+        0.0
+      ],
+      "pixel_vector_per_encoder_y_mm": [
+        2.671397816019827,
+        0.0
+      ],
+      "tool_rotation_change_deg": 1.3186813186855892,
+      "interpretation": "single-axis response evidence; not an accepted 2D calibration or independent physical mm accuracy"
+    },
+    {
+      "from": "turn-probe-real-05:response-xminus8",
+      "to": "turn-probe-real-05:response-yminus8",
+      "actual_fk_delta_mm": [
+        0.05676790505390272,
+        -3.4552670105554784,
+        6.927791673660977e-14
+      ],
+      "wrist_delta_px": [
+        -9.0,
+        0.0
+      ],
+      "pixel_vector_per_encoder_y_mm": [
+        2.6047191063688984,
+        -0.0
+      ],
+      "tool_rotation_change_deg": 0.8791208791180029,
+      "interpretation": "single-axis response evidence; not an accepted 2D calibration or independent physical mm accuracy"
+    }
+  ],
+  "y_slope_relative_difference": 0.02527567551355188,
+  "x_z_coupling": [
+    {
+      "run": "turn-probe-real-03",
+      "command_id": "axis:response-x8",
+      "requested_delta_mm": [
+        8.0,
+        0.0,
+        0.0
+      ],
+      "actual_fk_delta_mm": [
+        -4.593708078893087,
+        -0.03171821734507457,
+        -9.482121516981177
+      ],
+      "signed_x_tracking_ratio": -0.5742135098616359,
+      "absolute_z_per_actual_x": 2.0641541330301547,
+      "command_and_observed_x_same_sign": false
+    },
+    {
+      "run": "turn-probe-real-05",
+      "command_id": "axis:response-xminus8",
+      "requested_delta_mm": [
+        -8.0,
+        0.0,
+        0.0
+      ],
+      "actual_fk_delta_mm": [
+        -2.501021662128437,
+        -0.07485273058803088,
+        4.509035603837516
+      ],
+      "signed_x_tracking_ratio": 0.31262770776605464,
+      "absolute_z_per_actual_x": 1.8028774688821385,
+      "command_and_observed_x_same_sign": true
+    }
+  ],
+  "sample_evidence_quality": [
+    {
+      "sample_id": "turn-probe-real-03:start-open",
+      "tool_xyz_mm": [
+        263.9633157362445,
+        0.24353942625150465,
+        5.670830402097982
+      ],
+      "object_pixel": [
+        264.0,
+        276.0
+      ],
+      "fixed_object_pixel": [
+        292.0,
+        168.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            565591,
+            565594,
+            565596
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-03/start-open-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/start-open-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/start-open-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            84339,
+            84342,
+            84344
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.047,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-03/start-open-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/start-open-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/start-open-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-03:response-x8",
+      "tool_xyz_mm": [
+        259.3696076573514,
+        0.21182120890643008,
+        -3.8112911148831947
+      ],
+      "object_pixel": [
+        268.0,
+        262.0
+      ],
+      "fixed_object_pixel": [
+        293.0,
+        165.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            565671,
+            565674,
+            565676
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.078,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-03/response-x8-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/response-x8-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/response-x8-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            84419,
+            84422,
+            84424
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.078,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-03/response-x8-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/response-x8-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-03/response-x8-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-04:start-open",
+      "tool_xyz_mm": [
+        259.3696076573514,
+        0.21182120890643008,
+        -3.8112911148831947
+      ],
+      "object_pixel": [
+        268.0,
+        262.0
+      ],
+      "fixed_object_pixel": [
+        293.0,
+        165.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            566378,
+            566382,
+            566384
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-04/start-open-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/start-open-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/start-open-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            85129,
+            85131,
+            85134
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.063,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-04/start-open-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/start-open-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/start-open-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-04:response-y8-height-0",
+      "tool_xyz_mm": [
+        261.733368023642,
+        0.22814228629358724,
+        0.004887554471297295
+      ],
+      "object_pixel": [
+        266.0,
+        270.0
+      ],
+      "fixed_object_pixel": [
+        292.0,
+        166.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            566470,
+            566473,
+            566475
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-04/response-y8-height-0-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/response-y8-height-0-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/response-y8-height-0-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            85222,
+            85224,
+            85226
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.063,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-04/response-y8-height-0-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/response-y8-height-0-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-04/response-y8-height-0-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-05:start-open",
+      "tool_xyz_mm": [
+        266.5632459773249,
+        0.26149118788990544,
+        8.379895037843962
+      ],
+      "object_pixel": [
+        263.0,
+        284.0
+      ],
+      "fixed_object_pixel": [
+        290.0,
+        170.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            567534,
+            567537,
+            567539
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/start-open-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/start-open-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/start-open-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            86287,
+            86290,
+            86292
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.047,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/start-open-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/start-open-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/start-open-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-05:response-y8",
+      "tool_xyz_mm": [
+        266.49691629098373,
+        5.502193233854329,
+        8.379895037843935
+      ],
+      "object_pixel": [
+        277.0,
+        284.0
+      ],
+      "fixed_object_pixel": [
+        290.0,
+        168.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            567589,
+            567592,
+            567594
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.078,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/response-y8-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-y8-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-y8-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            86343,
+            86346,
+            86348
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 1.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/response-y8-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-y8-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-y8-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-05:response-xminus8",
+      "tool_xyz_mm": [
+        263.9958946288553,
+        5.427340503266298,
+        12.888930641681451
+      ],
+      "object_pixel": [
+        276.0,
+        280.0
+      ],
+      "fixed_object_pixel": [
+        290.0,
+        167.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            567676,
+            567678,
+            567680
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 1.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/response-xminus8-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-xminus8-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-xminus8-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            86429,
+            86431,
+            86434
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.062,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/response-xminus8-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-xminus8-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-xminus8-wrist-2.jpg"
+          ]
+        }
+      }
+    },
+    {
+      "sample_id": "turn-probe-real-05:response-yminus8",
+      "tool_xyz_mm": [
+        264.0526625339092,
+        1.9720734927108197,
+        12.88893064168152
+      ],
+      "object_pixel": [
+        267.0,
+        280.0
+      ],
+      "fixed_object_pixel": [
+        291.0,
+        168.0
+      ],
+      "evidence": {
+        "fixed": {
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            567747,
+            567750,
+            567752
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.047,
+          "all_source_errors_null": true,
+          "spread_px": 1.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/response-yminus8-fixed-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-yminus8-fixed-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-yminus8-fixed-2.jpg"
+          ]
+        },
+        "wrist": {
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frames": 3,
+          "source_counts": [
+            86500,
+            86503,
+            86505
+          ],
+          "strictly_advancing": true,
+          "max_source_age_s": 0.047,
+          "all_source_errors_null": true,
+          "spread_px": 0.0,
+          "frame_paths": [
+            "outputs/hardware/20261130/turn-probe-real-05/response-yminus8-wrist-0.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-yminus8-wrist-1.jpg",
+            "outputs/hardware/20261130/turn-probe-real-05/response-yminus8-wrist-2.jpg"
+          ]
+        }
+      }
+    }
+  ],
+  "fixed_camera_target_center_max_pair_distance_px": 5.830951894845301,
+  "all_failure_causes": [
+    "Runs 03 and 04 each contain only two observed poses; >=3 fitting poses plus an independent held-out pose are required.",
+    "Run 05 changes tool height by 4.5090356 mm, exceeding the unchanged 3 mm local-height assumption.",
+    "Run 05 first-three-point minimum XY excitation is 1.7196949 mm, below the unchanged 2 mm threshold.",
+    "No reference sample has four samples within its +/-3 mm height neighborhood; merging the runs cannot supply the required same-height fit/check set.",
+    "The +8 mm X request produced negative encoder X displacement and substantial Z descent; the -8 mm X request also changed Z. Pixel changes cannot be attributed to XY alone.",
+    "Fixed-camera color center varies by up to 5.831 px across saved samples. Occlusion/segmentation variation versus physical block/camera motion is unresolved; stationary-object truth is not independently established."
+  ],
+  "document_conclusion_zh": [
+    "腕部图像能观察Y向运动：两段实际编码器FK位移+5.241 mm和-3.455 mm分别对应+14 px和-9 px，响应约2.67和2.60 px/mm；这是单轴可观察性证据，尚非独立物理精度测量。",
+    "本轮二维局部视觉映射未通过：四点组高度变化4.509 mm超过原定3 mm，且XY弱轴激励1.720 mm不足2 mm；不能据此自动修正任意方向。",
+    "主要瓶颈在执行端X/Z耦合和跟随不足：+8 mm X请求实际FK为-4.594 mm X并下降9.482 mm，-8 mm X请求仅实现-2.501 mm X并上升4.509 mm；应先改善等高XY执行并补采独立留出点。"
+  ],
+  "improvement_priority": [
+    "Use motion receipts and actual FK to diagnose X/Z coupling and following residual before additional grasp attempts.",
+    "Obtain >=3 noncollinear settled poses plus an independent check at the same height and similar wrist orientation, with actual weak-axis excitation >=2 mm.",
+    "Retain fresh multi-frame wrist detection and fixed-camera evidence; use a consistent visible feature or mask to reduce occlusion-induced color-center shifts."
+  ],
+  "source_motion_receipts": 11,
+  "visual_fit_sample_count": 8,
+  "source_update_note": "Motion receipt source now contains 11 receipts including strict06. The eight saved visual samples and 280 fitting/check combinations are unchanged; no new visual sample was added."
+}

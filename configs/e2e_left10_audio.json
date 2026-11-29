@@ -1,0 +1,6 @@
+{
+  "source": "Windows offline System.Speech synthetic speech, not human audio",
+  "reference": "把蓝色木块向左移动十毫米，然后放下。",
+  "audio": "results/real_voice_e2e_20261130/left10.wav",
+  "purpose": "single real end-to-end development turn; reference is kept out of planner payload"
+}

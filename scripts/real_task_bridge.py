@@ -112,7 +112,8 @@ def calibration_dict(calibration):
 class HoldSession:
     def __init__(self, robot, model, log_path, clock=time.monotonic,
                  arm_only_ignore_gripper_status=False,
-                 recover_transient_gripper_status=False):
+                 recover_transient_gripper_status=False,
+                 recover_transient_voltage_status=False):
         self.robot, self.bus, self.arm = robot, robot.bus, model
         self.clock = clock
         self.cal = robot.calibration
@@ -144,6 +145,11 @@ class HoldSession:
         self.grip_evidence = False
         self.first_lift_done = False
         self.pause_hold_used = False
+        self.resumable_body_state = None
+        self.pause_reason = None
+        self.pause_strategy = None
+        self.last_endpoint_evidence = None
+        self.static_compensation_blocked = False
         self.calibration_verified = False
         self.last_poll = -math.inf
         self.last_step = self.clock()
@@ -152,6 +158,8 @@ class HoldSession:
         self.isolated_gripper_status_count = 0
         self.recover_transient_gripper_status = bool(recover_transient_gripper_status)
         self.recovered_gripper_status_count = 0
+        self.recover_transient_voltage_status = bool(recover_transient_voltage_status)
+        self.recovered_voltage_status_count = 0
         self.log_path = Path(log_path)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self.stream = self.log_path.open('x+', encoding='utf-8')
@@ -203,14 +211,20 @@ class HoldSession:
             if set(status) != set(JOINTS):
                 raise SessionError('Incomplete six-axis Status feedback')
             initial_status = dict(status)
-            body_status = {name: status[name] for name in BODY}
-            gripper_only = status['gripper'] == 1 and not any(body_status.values())
+            nonzero_status = [(name, value) for name, value in status.items() if value]
+            voltage_motor = (nonzero_status[0][0]
+                             if len(nonzero_status) == 1 and nonzero_status[0][1] == 1
+                             else None)
             recovery_samples = []
-            if (gripper_only and self.recover_transient_gripper_status and
-                    not self.arm_only_ignore_gripper_status):
-                # A single voltage-bit event may clear immediately on this arm.
+            recover_voltage_bit = (
+                voltage_motor is not None and
+                (self.recover_transient_voltage_status or
+                 (voltage_motor == 'gripper' and self.recover_transient_gripper_status)) and
+                not (voltage_motor == 'gripper' and self.arm_only_ignore_gripper_status))
+            if recover_voltage_bit:
+                # One motor's voltage bit may clear immediately on this arm.
                 # Never write through it: require two new all-clear samples with
-                # healthy voltage before the current read is allowed to proceed.
+                # healthy six-axis voltage before the current read may proceed.
                 recovered = True
                 for _ in range(2):
                     time.sleep(.05)
@@ -219,17 +233,22 @@ class HoldSession:
                     recovery_samples.append({'status': dict(check_status),
                                              'voltage_raw': dict(check_voltage)})
                     if (set(check_status) != set(JOINTS) or set(check_voltage) != set(JOINTS) or
-                            any(check_status.values()) or check_voltage['gripper'] < 45):
+                            any(check_status.values()) or min(check_voltage.values()) < 45):
                         recovered = False
                         break
                 if recovered:
                     status = recovery_samples[-1]['status']
-                    self.recovered_gripper_status_count += 1
+                    self.recovered_voltage_status_count += 1
+                    if voltage_motor == 'gripper':
+                        self.recovered_gripper_status_count += 1
             core = {'status': dict(status), 'sampled_mono': self.clock(),
                     'sampling_note': 'Sequential register samples, not simultaneous physical metrology'}
             if recovery_samples:
                 core['initial_status'] = initial_status
-                core['gripper_status_recovery_samples'] = recovery_samples
+                core['transient_voltage_status_motor'] = voltage_motor
+                core['transient_voltage_status_recovery_samples'] = recovery_samples
+                if voltage_motor == 'gripper':
+                    core['gripper_status_recovery_samples'] = recovery_samples
             self.actual = core
             body_status = {name: status[name] for name in BODY}
             gripper_only = bool(status['gripper']) and not any(body_status.values())
@@ -348,7 +367,11 @@ class HoldSession:
         finally:
             self.guard.expected_torque = {}
 
-    def pause_body(self, reason):
+    def pause_body(self, reason, *, retain_existing_goals=False):
+        self.pause_reason = str(reason)
+        if reason == 'Explicit operator pause':
+            self.resumable_body_state = None
+        action = self.active
         self.active = None
         if self.fault or self.guard.hard_fault:
             self.state = 'FAULT_READONLY'
@@ -358,12 +381,30 @@ class HoldSession:
             return
         self.read()
         self.ensure_healthy()
+        if retain_existing_goals:
+            readback = self.actual.get('goal_raw', {})
+            if (set(readback) != set(JOINTS) or set(self.goals) != set(JOINTS) or
+                    any(readback[n] != self.goals[n] for n in JOINTS)):
+                self.hard_fault('Existing goal readback changed during stable endpoint pause; no goals rewritten')
+                raise SessionError(self.fault)
         self.pause_hold_used = True
-        # Single cancellation hold for the body; gripper remains on its prior goal.
-        if self.armed:
+        self.pause_strategy = 'retain_existing_goals' if retain_existing_goals else 'reset_body_goals_to_actual'
+        # Stable strict-endpoint pauses cancel only the queued path. Resetting
+        # goals to measured positions removed the existing load offset and
+        # caused a measured drop in strict-06; retain verified goals instead.
+        # Other legacy cancellation paths retain their previous semantics.
+        if self.armed and not retain_existing_goals:
             self.write_goals({n: int(self.actual['raw'][n]) for n in BODY}, 'body_pause_hold')
         self.state = 'PAUSED_HOLD'
-        self.record('paused_hold', {'reason': reason, 'gripper_goal_unchanged': self.grip_goal})
+        # Only a confirmed body cancellation can resume. Gripper contact stops,
+        # explicit operator pauses and hardware faults are not automatic retries.
+        self.resumable_body_state = (
+            action['final_state'] if action and action.get('kind') == 'body'
+            and reason != 'Explicit operator pause' else None)
+        self.record('paused_hold', {'reason': reason, 'gripper_goal_unchanged': self.grip_goal,
+                                   'strategy': self.pause_strategy,
+                                   'existing_goals_readback_verified': retain_existing_goals,
+                                   'physical_pose_hold_verified': False})
 
     def orientation(self, q):
         self.arm.fk(q)
@@ -446,7 +487,15 @@ class HoldSession:
                                                 'collision_sensor': False})
         return points
 
-    def start_body(self, points, final_state, static_bias_raw=None):
+    def start_body(self, points, final_state, static_bias_raw=None, *,
+                   strict_endpoint_mm=None, strict_horizontal_z_mm=None):
+        for name, value in (('strict_endpoint_mm', strict_endpoint_mm),
+                            ('strict_horizontal_z_mm', strict_horizontal_z_mm)):
+            if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                      or not math.isfinite(value) or value <= 0):
+                raise SessionError(f'{name} must be a positive finite millimetre tolerance')
+        if static_bias_raw is not None and self.static_compensation_blocked:
+            raise SessionError('Static compensation blocked after a measured nonresponding joint; no accumulated retry')
         q = self.q_from_raw(self.actual['raw'])
         # The servo may be elastically offset from its existing hold goal.
         # Slew from the goal that is already on the device, otherwise that old
@@ -481,13 +530,78 @@ class HoldSession:
         self.active = {'kind': 'body', 'points': [p.tolist() for p in command_points],
                        'physical_points': [p.tolist() for p in physical_points], 'index': 0,
                        'final_state': final_state, 'settle_since': None, 'started': self.clock(),
+                       'strict_endpoint_mm': strict_endpoint_mm,
+                       'strict_horizontal_z_mm': strict_horizontal_z_mm,
+                       'measured_stable_since': None, 'measured_stable_raw': None,
+                       'waypoint_start_raw': {n: self.actual['raw'][n] for n in BODY},
+                       'waypoint_start_goals': {n: self.goals[n] for n in BODY},
                        # Ten 5 mm waypoints can legitimately need more than the
                        # old fixed 40 s under payload and static friction.
                        'timeout_s': max(40.0, 7.0 * len(command_points))}
         self.pause_hold_used = False
+        self.pause_reason = None
+        self.pause_strategy = None
         self.controller.goal = command_points[0].copy()
         self.state = 'BODY_MOVING'
         self.last_step = self.clock()
+
+    def strict_waypoint_ready(self, action, q, now):
+        """Check encoder settling separately from command-ramp completion.
+
+        The 0.3 s window preserves the existing settle duration. Its one-tick
+        position band is encoder quantization, not physical millimetre accuracy.
+        One second bounds waiting; no additional goal or compensation is sent.
+        """
+        desired = self.arm.fk(np.asarray(action['physical_points'][action['index']]))
+        actual = self.arm.fk(q)
+        error_mm = float(np.linalg.norm(actual - desired) * 1000)
+        z_error_mm = float(abs(actual[2] - desired[2]) * 1000)
+        raw = {n: self.actual['raw'][n] for n in BODY}
+        reference = action['measured_stable_raw']
+        if reference is None or any(abs(raw[n] - reference[n]) > 1 for n in BODY):
+            action['measured_stable_raw'] = dict(raw)
+            action['measured_stable_since'] = now
+        stable_s = now - action['measured_stable_since']
+        waited_s = now - action['settle_since']
+        endpoint_ok = action['strict_endpoint_mm'] is None or error_mm <= action['strict_endpoint_mm']
+        z_ok = action['strict_horizontal_z_mm'] is None or z_error_mm <= action['strict_horizontal_z_mm']
+        reached = endpoint_ok and z_ok and stable_s >= .3
+        if not reached and waited_s < 1.0:
+            return False
+        # Reuse the course controller's existing minimum-progress criterion;
+        # identify missing joint response without inventing another torque limit.
+        goal = self.raw_from_q(self.controller.goal)
+        nonresponding = []
+        for i, name in enumerate(BODY):
+            demanded = goal[name] - action['waypoint_start_goals'][name]
+            minimum = math.degrees(self.controller.minimum_progress[i]) * TICKS_PER_DEG
+            progress = (raw[name] - action['waypoint_start_raw'][name]) * np.sign(demanded)
+            if abs(demanded) >= minimum and progress < minimum:
+                nonresponding.append(name)
+        initial_q = self.q_from_raw({**self.actual['raw'], **action['waypoint_start_raw']})
+        initial_q[5] = q[5]
+        actual_delta_mm = (actual - self.arm.fk(initial_q)) * 1000
+        evidence = {'index': action['index'], 'encoder_endpoint_reached': reached,
+                    'command_ramp_complete': True,
+                    'encoder_endpoint_within_tolerance': endpoint_ok and z_ok,
+                    'encoder_position_changed': any(abs(raw[n] - action['waypoint_start_raw'][n]) > 1 for n in BODY),
+                    'actual_fk_delta_mm': actual_delta_mm.tolist(),
+                    'endpoint_meaning': 'Within configured encoder-FK tolerance; not proof of motion or independent physical validation',
+                    'desired_physical_fk_error_mm': error_mm, 'z_error_mm': z_error_mm,
+                    'strict_endpoint_mm': action['strict_endpoint_mm'],
+                    'strict_horizontal_z_mm': action['strict_horizontal_z_mm'],
+                    'measured_stable_s': stable_s, 'waited_after_ramp_s': waited_s,
+                    'nonresponding_joints': nonresponding,
+                    'independent_physical_measurement': False}
+        self.last_endpoint_evidence = evidence
+        self.record('measured_waypoint_check', evidence)
+        if not reached:
+            if nonresponding:
+                self.static_compensation_blocked = True
+            self.pause_body(f'Measured waypoint not reached: FK error {error_mm:.3f} mm, '
+                            f'Z error {z_error_mm:.3f} mm; nonresponding joints {nonresponding}',
+                            retain_existing_goals=stable_s >= .3)
+        return reached
 
     def plan_return(self):
         current = self.validate_pose(self.actual['raw'])
@@ -560,7 +674,20 @@ class HoldSession:
         else:
             self.read()
             self.ensure_healthy()
-            if op == 'adopt_hold':
+            if op == 'resume_known_hold':
+                if (not self.armed or self.active or self.state != 'PAUSED_HOLD'
+                        or self.resumable_body_state not in
+                        ('ENGAGED_HOLD', 'OPEN_HOLD', 'GRIP_HOLD', 'LIFTED_HOLD')):
+                    raise SessionError('No known body cancellation is available to resume')
+                if any(abs(self.actual['raw'][n] - self.goals[n]) >
+                       self.body_tracking_limit_deg * TICKS_PER_DEG for n in BODY):
+                    raise SessionError('Body has not settled after cancellation')
+                self.state = self.resumable_body_state
+                self.resumable_body_state = None
+                self.pause_hold_used = False
+                self.record('known_body_hold_resumed', {'state': self.state,
+                    'goal_writes': False, 'gripper_goal_unchanged': self.grip_goal})
+            elif op == 'adopt_hold':
                 if self.armed or self.active:
                     raise SessionError('adopt_hold is only available before this process owns an active hold')
                 expected = request.get('expected_goals')
@@ -643,6 +770,15 @@ class HoldSession:
                     raise SessionError('dz_mm must be numeric')
                 if dz < 0 and request.get('visual_clearance_verified') is not True:
                     raise SessionError('Downward movement requires visual_clearance_verified=true')
+                strict_endpoint = request.get('strict_endpoint_mm')
+                strict_z = request.get('strict_horizontal_z_mm')
+                for name, value in (('strict_endpoint_mm', strict_endpoint),
+                                    ('strict_horizontal_z_mm', strict_z)):
+                    if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
+                                              or not math.isfinite(value) or value <= 0):
+                        raise SessionError(f'{name} must be a positive finite millimetre tolerance')
+                if request.get('compensate_static_error') is True and self.static_compensation_blocked:
+                    raise SessionError('Static compensation blocked after a measured nonresponding joint; no accumulated retry')
                 points = self.plan_relative(request.get('dx_mm', 0.0),
                                             request.get('dy_mm', 0.0), dz)
                 # Adoption is read-only until the first explicit body command.
@@ -653,7 +789,10 @@ class HoldSession:
                 if request.get('compensate_static_error') is True:
                     bias = {name: int(self.actual['raw'][name] - self.goals[name])
                             for name in BODY}
-                self.start_body(points, self.state, static_bias_raw=bias)
+                horizontal = dz == 0 and (request.get('dx_mm', 0.0) != 0 or request.get('dy_mm', 0.0) != 0)
+                self.start_body(points, self.state, static_bias_raw=bias,
+                                strict_endpoint_mm=strict_endpoint,
+                                strict_horizontal_z_mm=strict_z if horizontal else None)
             elif op == 'recover_known_body_hold':
                 if not self.armed or self.active or self.state != 'ENGAGED_HOLD':
                     raise SessionError('Known-hold recovery requires idle ENGAGED_HOLD')
@@ -787,7 +926,13 @@ class HoldSession:
                     action['settle_since'] = now
                 if not ramp_done:
                     action['settle_since'] = None
-                if action['settle_since'] is not None and now - action['settle_since'] >= .3:
+                    action['measured_stable_since'] = None
+                    action['measured_stable_raw'] = None
+                strict = action.get('strict_endpoint_mm') is not None or action.get('strict_horizontal_z_mm') is not None
+                measured_ready = (not strict or
+                                  (ramp_done and self.strict_waypoint_ready(action, q, now)))
+                if (self.active is not None and measured_ready and
+                        action['settle_since'] is not None and now - action['settle_since'] >= .3):
                     physical_goal = np.asarray(action['physical_points'][action['index']])
                     physical_error_mm = float(np.linalg.norm(
                         self.arm.fk(q) - self.arm.fk(physical_goal)) * 1000)
@@ -805,6 +950,10 @@ class HoldSession:
                     else:
                         self.controller.goal = np.array(action['points'][action['index']])
                         action['settle_since'] = None
+                        action['measured_stable_since'] = None
+                        action['measured_stable_raw'] = None
+                        action['waypoint_start_raw'] = {n: self.actual['raw'][n] for n in BODY}
+                        action['waypoint_start_goals'] = {n: self.goals[n] for n in BODY}
                 if self.active and now - action['started'] > action['timeout_s']:
                     self.pause_body('Body task timeout')
         except TrackingError as exc:
@@ -827,8 +976,14 @@ class HoldSession:
                 'isolated_gripper_status_count': self.isolated_gripper_status_count,
                 'recover_transient_gripper_status': self.recover_transient_gripper_status,
                 'recovered_gripper_status_count': self.recovered_gripper_status_count,
+                'recover_transient_voltage_status': self.recover_transient_voltage_status,
+                'recovered_voltage_status_count': self.recovered_voltage_status_count,
                 'actual': deepcopy(self.actual), 'goals_raw': dict(self.goals),
                 'gripper_goal_raw': self.grip_goal, 'active': deepcopy(self.active),
+                'pause_reason': self.pause_reason,
+                'pause_strategy': self.pause_strategy,
+                'last_endpoint_evidence': deepcopy(self.last_endpoint_evidence),
+                'static_compensation_blocked': self.static_compensation_blocked,
                 'fault_snapshot': deepcopy(self.fault_snapshot),
                 'calibration_raw': {name: {'min': self.cal[name].range_min,
                                            'max': self.cal[name].range_max}
@@ -859,6 +1014,9 @@ def main():
     parser.add_argument('--recover-transient-gripper-status', action='store_true',
                         help='Accept only a single gripper voltage-bit event followed by two '
                              'all-clear samples at >=4.5 V; no write occurs during recovery')
+    parser.add_argument('--recover-transient-voltage-status', action='store_true',
+                        help='Accept one motor Status=1 voltage-bit event only after two fresh '
+                             'all-clear samples and all six voltages >=4.5 V; no write occurs')
     args = parser.parse_args()
     if importlib.metadata.version('lerobot') != '0.6.1':
         raise SessionError('Audited LeRobot 0.6.1 required')
@@ -868,7 +1026,8 @@ def main():
                                                 disable_torque_on_disconnect=False, cameras={}))
         session = HoldSession(robot, ArmModel(), args.out,
                               arm_only_ignore_gripper_status=args.arm_only_ignore_gripper_status,
-                              recover_transient_gripper_status=args.recover_transient_gripper_status)
+                              recover_transient_gripper_status=args.recover_transient_gripper_status,
+                              recover_transient_voltage_status=args.recover_transient_voltage_status)
     commands = queue.Queue(maxsize=32)
     def reader():
         for line in sys.stdin:

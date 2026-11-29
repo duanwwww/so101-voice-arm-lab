@@ -4,6 +4,8 @@ import tempfile
 from types import SimpleNamespace
 import unittest
 
+import numpy as np
+
 from tests.test_hold_session_local import Bus, Clock, hold as v2
 
 
@@ -203,7 +205,323 @@ class V2Tests(unittest.TestCase):
         result = self.command('observe')
         self.assertIsNone(result['fault'])
         self.assertEqual(result['recovered_gripper_status_count'], 1)
+        self.assertEqual(result['recovered_voltage_status_count'], 1)
         self.assertGreaterEqual(reads['status'], 3)
+
+    def test_single_wrist_roll_voltage_bit_needs_two_healthy_six_axis_samples(self):
+        self.session.finish()
+        cal = self.session.cal
+        self.bus = Bus(cal)
+        original = self.bus.sync_read
+        reads = {'status': 0}
+        def transient(register, normalize=False):
+            if register == 'Status':
+                reads['status'] += 1
+                values = {name: 0 for name in v2.JOINTS}
+                if reads['status'] == 1:
+                    values['wrist_roll'] = 1
+                return values
+            return original(register, normalize=normalize)
+        self.bus.sync_read = transient
+        robot = SimpleNamespace(bus=self.bus, calibration=cal, id='None',
+                                config=SimpleNamespace(port='FAKE'))
+        self.session = v2.HoldSession(
+            robot, v2.ArmModel(), Path(self.tmp.name) / 'transient-wrist.json', self.clock,
+            recover_transient_voltage_status=True)
+        result = self.command('observe')
+        self.assertIsNone(result['fault'])
+        self.assertEqual(result['recovered_voltage_status_count'], 1)
+        self.assertEqual(result['recovered_gripper_status_count'], 0)
+        recovered = [row['data'] for row in self.session.records
+                     if row['kind'] == 'observation' and 'initial_status' in row['data']]
+        self.assertEqual(len(recovered), 1)
+        self.assertEqual(recovered[0]['initial_status']['wrist_roll'], 1)
+        self.assertEqual(recovered[0]['transient_voltage_status_motor'], 'wrist_roll')
+        self.assertEqual(len(recovered[0]['transient_voltage_status_recovery_samples']), 2)
+        self.assertEqual(self.bus.port_handler.sent, [])
+
+    def test_persistent_wrist_roll_voltage_bit_still_latches_readonly_fault(self):
+        self.session.finish()
+        cal = self.session.cal
+        self.bus = Bus(cal)
+        original = self.bus.sync_read
+        reads = {'status': 0}
+        def persistent(register, normalize=False):
+            if register == 'Status':
+                reads['status'] += 1
+                values = {name: 0 for name in v2.JOINTS}
+                values['wrist_roll'] = 1
+                return values
+            return original(register, normalize=normalize)
+        self.bus.sync_read = persistent
+        robot = SimpleNamespace(bus=self.bus, calibration=cal, id='None',
+                                config=SimpleNamespace(port='FAKE'))
+        self.session = v2.HoldSession(
+            robot, v2.ArmModel(), Path(self.tmp.name) / 'persistent-wrist.json', self.clock,
+            recover_transient_voltage_status=True)
+        result = self.command('observe')
+        self.assertEqual(result['state'], 'FAULT_READONLY')
+        self.assertIn('Nonzero raw Status', result['fault'])
+        self.assertEqual(result['recovered_voltage_status_count'], 0)
+        self.assertGreaterEqual(reads['status'], 2)
+        self.assertEqual(self.bus.port_handler.sent, [])
+
+    def test_voltage_recovery_rejects_multibit_multiple_motor_and_low_voltage(self):
+        self.session.finish()
+        cal = self.session.cal
+        cases = [
+            ('multi-bit', {'wrist_roll': 3}, False),
+            ('multiple-motors', {'wrist_roll': 1, 'shoulder_pan': 1}, False),
+            ('low-six-axis-voltage', {'wrist_roll': 1}, True),
+        ]
+        for index, (label, nonzero, low_voltage) in enumerate(cases):
+            with self.subTest(label=label):
+                if index:
+                    self.session.finish()
+                self.bus = Bus(cal)
+                original = self.bus.sync_read
+                reads = {'status': 0}
+                def invalid(register, normalize=False, *, nonzero=nonzero,
+                            low_voltage=low_voltage):
+                    if register == 'Status':
+                        reads['status'] += 1
+                        values = {name: 0 for name in v2.JOINTS}
+                        if reads['status'] == 1 or label != 'low-six-axis-voltage':
+                            values.update(nonzero)
+                        return values
+                    if register == 'Present_Voltage' and low_voltage:
+                        values = {name: 50 for name in v2.JOINTS}
+                        values['shoulder_pan'] = 44
+                        return values
+                    return original(register, normalize=normalize)
+                self.bus.sync_read = invalid
+                robot = SimpleNamespace(bus=self.bus, calibration=cal, id='None',
+                                        config=SimpleNamespace(port='FAKE'))
+                self.session = v2.HoldSession(
+                    robot, v2.ArmModel(),
+                    Path(self.tmp.name) / f'invalid-voltage-{index}.json', self.clock,
+                    recover_transient_voltage_status=True)
+                result = self.command('observe')
+                self.assertEqual(result['state'], 'FAULT_READONLY')
+                self.assertIn('Nonzero raw Status', result['fault'])
+                self.assertEqual(result['recovered_voltage_status_count'], 0)
+                self.assertEqual(self.bus.port_handler.sent, [])
+
+    def _adopt_recorded_frozen_elbow(self):
+        """20261130 turn-probe-real-03 values; no dependency on local log files."""
+        self.session.finish()
+        limits = [(820, 3445), (792, 3206), (904, 3102),
+                  (919, 3204), (0, 4095), (2043, 3506)]
+        cal = {name: SimpleNamespace(id=i, homing_offset=0, range_min=low, range_max=high)
+               for i, (name, (low, high)) in enumerate(zip(v2.JOINTS, limits), 1)}
+        self.bus = Bus(cal)
+        self.bus.raw = dict(zip(v2.JOINTS, [2128, 1881, 2690, 2059, 2155, 2323]))
+        self.bus.goals = dict(zip(v2.JOINTS, [2129, 1878, 2659, 2048, 2156, 2328]))
+        self.bus.torques = {name: 1 for name in v2.JOINTS}
+        original_write = self.bus.sync_write
+        def frozen_elbow(register, values, normalize=False):
+            original_write(register, values, normalize=normalize)
+            # The real record had an unmoving elbow and initially unmoving
+            # wrist while shoulder followed. This reproduces its first leg.
+            self.bus.raw.update(elbow_flex=2690, wrist_flex=2059,
+                                shoulder_pan=2128, wrist_roll=2155, gripper=2323)
+            if 'shoulder_lift' in values:
+                self.bus.raw['shoulder_lift'] = values['shoulder_lift'] + 1
+        self.bus.sync_write = frozen_elbow
+        robot = SimpleNamespace(bus=self.bus, calibration=cal, id='None',
+                                config=SimpleNamespace(port='FAKE'))
+        self.session = v2.HoldSession(robot, v2.ArmModel(),
+                                      Path(self.tmp.name) / 'recorded-elbow.json', self.clock)
+        self.command('adopt_hold', expected_goals=dict(self.bus.goals), open_raw=2328)
+
+    def _run_body_to_idle(self):
+        for _ in range(400):
+            self.clock.advance(.05)
+            self.session.tick()
+            if self.session.active is None:
+                return
+        self.fail('Body did not terminate within fake-clock budget')
+
+    def _adopt_recorded_loaded_hold(self):
+        """strict-06: body stays still until resetting goals removes load bias."""
+        self.session.finish()
+        limits = [(820, 3445), (792, 3206), (904, 3102),
+                  (919, 3204), (0, 4095), (2043, 3506)]
+        cal = {name: SimpleNamespace(id=i, homing_offset=0, range_min=low, range_max=high)
+               for i, (name, (low, high)) in enumerate(zip(v2.JOINTS, limits), 1)}
+        self.bus = Bus(cal)
+        self.bus.raw = dict(zip(v2.JOINTS, [2122, 1837, 2703, 2073, 2155, 2323]))
+        self.bus.goals = dict(zip(v2.JOINTS, [2128, 1787, 2690, 2073, 2156, 2328]))
+        self.bus.torques = {name: 1 for name in v2.JOINTS}
+        self.bus.load_reset_count = 0
+        original_write = self.bus.sync_write
+        def loaded_write(register, values, normalize=False):
+            before = dict(self.bus.raw)
+            removes_load_bias = (set(values) == set(v2.BODY) and
+                                 all(values[n] == before[n] for n in v2.BODY) and
+                                 any(self.bus.goals[n] != before[n] for n in v2.BODY))
+            original_write(register, values, normalize=normalize)
+            self.bus.raw = before
+            if removes_load_bias:
+                self.bus.load_reset_count += 1
+                # First post-pause readback in the real strict-06 recording.
+                for name, delta in [('shoulder_lift', 6), ('elbow_flex', 14), ('wrist_flex', 4)]:
+                    self.bus.raw[name] += delta
+        self.bus.sync_write = loaded_write
+        robot = SimpleNamespace(bus=self.bus, calibration=cal, id='None',
+                                config=SimpleNamespace(port='FAKE'))
+        self.session = v2.HoldSession(robot, v2.ArmModel(),
+                                      Path(self.tmp.name) / 'recorded-load.json', self.clock)
+        self.command('adopt_hold', expected_goals=dict(self.bus.goals), open_raw=2328)
+
+    def test_strict_stable_pause_preserves_loaded_goals_and_reports_zero_motion(self):
+        self._adopt_recorded_loaded_hold()
+        initial_raw = dict(self.bus.raw)
+        self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                     path_reviewed=True, compensate_static_error=True,
+                     strict_endpoint_mm=5, strict_horizontal_z_mm=3)
+        self._run_body_to_idle()
+        self.assertEqual(self.session.state, 'PAUSED_HOLD', self.session.fault)
+        self.assertEqual(self.session.pause_strategy, 'retain_existing_goals')
+        self.assertEqual(self.bus.raw, initial_raw)
+        self.assertEqual(self.bus.load_reset_count, 0)
+        writes = [r['data'] for r in self.session.records if r['kind'] == 'goal_written']
+        self.assertTrue(writes)
+        self.assertTrue(all(r['reason'] == 'body_move' for r in writes))
+        self.assertEqual({n: self.bus.goals[n] for n in v2.BODY}, writes[-1]['raw'])
+        self.assertEqual(self.bus.goals['gripper'], 2328)
+        self.assertTrue(all(self.bus.torques.values()))
+        paused = next(r['data'] for r in self.session.records if r['kind'] == 'paused_hold')
+        self.assertTrue(paused['existing_goals_readback_verified'])
+        self.assertFalse(paused['physical_pose_hold_verified'])
+        checks = [r['data'] for r in self.session.records if r['kind'] == 'measured_waypoint_check']
+        self.assertEqual(len(checks), 2)
+        self.assertTrue(checks[0]['command_ramp_complete'])
+        self.assertTrue(checks[0]['encoder_endpoint_within_tolerance'])
+        self.assertFalse(checks[0]['encoder_position_changed'])
+        self.assertEqual(checks[0]['actual_fk_delta_mm'], [0, 0, 0])
+        self.assertFalse(checks[1]['encoder_endpoint_within_tolerance'])
+        self.assertFalse(any(r['kind'] == 'body_completed' for r in self.session.records))
+
+    def test_strict_stable_pause_readback_mismatch_is_readonly_fault_without_reset(self):
+        self._adopt_recorded_loaded_hold()
+        initial_raw = dict(self.bus.raw)
+        original_read = self.bus.sync_read
+        def changed_readback(register, normalize=False):
+            result = original_read(register, normalize=normalize)
+            if (register == 'Goal_Position' and self.session.active is None and
+                    (self.session.pause_reason or '').startswith('Measured waypoint not reached')):
+                result['shoulder_lift'] += 1
+            return result
+        self.bus.sync_read = changed_readback
+        self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                     path_reviewed=True, compensate_static_error=True,
+                     strict_endpoint_mm=5, strict_horizontal_z_mm=3)
+        self._run_body_to_idle()
+        self.assertEqual(self.session.state, 'FAULT_READONLY')
+        self.assertIn('Existing goal readback changed', self.session.fault)
+        self.assertEqual(self.bus.raw, initial_raw)
+        self.assertEqual(self.bus.load_reset_count, 0)
+        self.assertFalse(any(r['kind'] == 'goal_written' and r['data']['reason'] == 'body_pause_hold'
+                             for r in self.session.records))
+        self.assertTrue(all(self.bus.torques.values()))
+
+    def test_recorded_load_fixture_demonstrates_legacy_goal_reset_drop(self):
+        self._adopt_recorded_loaded_hold()
+        before = self.session.arm.fk(self.session.q_from_raw(self.bus.raw)).copy()
+        self.command('pause')  # Legacy explicit pause deliberately unchanged.
+        after = self.session.arm.fk(self.session.q_from_raw(self.bus.raw))
+        self.assertEqual(self.bus.load_reset_count, 1)
+        self.assertAlmostEqual((after[2] - before[2]) * 1000, -6.479, delta=.01)
+
+    def test_strict_recorded_elbow_freeze_pauses_before_next_waypoint_and_blocks_bias_accumulation(self):
+        self._adopt_recorded_frozen_elbow()
+        self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                     path_reviewed=True, compensate_static_error=True,
+                     strict_endpoint_mm=5, strict_horizontal_z_mm=3)
+        self.assertEqual(len(self.session.active['points']), 2)
+        self._run_body_to_idle()
+        result = self.session.public()
+        self.assertEqual(result['state'], 'PAUSED_HOLD', result['fault'])
+        self.assertIsNone(result['fault'])
+        self.assertIn('Measured waypoint not reached', result['pause_reason'])
+        evidence = result['last_endpoint_evidence']
+        self.assertEqual(evidence['index'], 0)
+        self.assertFalse(evidence['encoder_endpoint_reached'])
+        self.assertGreater(evidence['desired_physical_fk_error_mm'], 5)
+        self.assertIn('elbow_flex', evidence['nonresponding_joints'])
+        self.assertTrue(result['static_compensation_blocked'])
+        self.assertFalse(any(r['kind'] == 'body_completed' for r in self.session.records))
+        self.assertEqual(self.session.resumable_body_state, 'ENGAGED_HOLD')
+        self.assertEqual(self.bus.goals['gripper'], 2328)
+        self.assertTrue(all(self.bus.torques.values()))
+        writes = len(self.bus.port_handler.sent)
+        self.command('resume_known_hold')
+        self.assertEqual(len(self.bus.port_handler.sent), writes)
+        with self.assertRaisesRegex(v2.SessionError, 'Static compensation blocked'):
+            self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                         path_reviewed=True, compensate_static_error=True,
+                         strict_endpoint_mm=5, strict_horizontal_z_mm=3)
+        self.assertEqual(len(self.bus.port_handler.sent), writes)
+        self.assertIsNone(self.session.fault)
+
+    def test_legacy_recipe_without_strict_check_retains_command_completion_semantics(self):
+        self._adopt_recorded_frozen_elbow()
+        self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                     path_reviewed=True, compensate_static_error=True)
+        self._run_body_to_idle()
+        self.assertEqual(self.session.state, 'ENGAGED_HOLD', self.session.fault)
+        self.assertIsNone(self.session.last_endpoint_evidence)
+        self.assertTrue(any(r['kind'] == 'body_completed' for r in self.session.records))
+
+    def test_strict_ideal_motion_reaches_each_measured_waypoint(self):
+        self.command('engage_hold')
+        self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                     path_reviewed=True, strict_endpoint_mm=5, strict_horizontal_z_mm=3)
+        self._run_body_to_idle()
+        self.assertEqual(self.session.state, 'ENGAGED_HOLD', self.session.fault)
+        checks = [r['data'] for r in self.session.records if r['kind'] == 'measured_waypoint_check']
+        self.assertEqual([r['index'] for r in checks], [0, 1])
+        self.assertTrue(all(r['encoder_endpoint_reached'] and r['measured_stable_s'] >= .3 for r in checks))
+
+    def test_strict_horizontal_height_limit_catches_error_below_endpoint_tolerance(self):
+        self.command('engage_hold')
+        q = self.session.q_from_raw(self.bus.raw)
+        lower, _, ok = self.session.arm.ik(self.session.arm.fk(q) + np.array([0, 0, -.004]), q)
+        self.assertTrue(ok)
+        self.session.start_body([q], 'ENGAGED_HOLD', strict_endpoint_mm=5, strict_horizontal_z_mm=3)
+        self.bus.raw.update(self.session.raw_from_q(lower))
+        self._run_body_to_idle()
+        evidence = self.session.last_endpoint_evidence
+        self.assertEqual(self.session.state, 'PAUSED_HOLD', self.session.fault)
+        self.assertLess(evidence['desired_physical_fk_error_mm'], 5)
+        self.assertGreater(evidence['z_error_mm'], 3)
+
+    def test_strict_requires_measured_stability_and_bounds_wait(self):
+        self.command('engage_hold')
+        q = self.session.q_from_raw(self.bus.raw)
+        self.session.start_body([q], 'ENGAGED_HOLD', strict_endpoint_mm=5)
+        raw = self.bus.raw['shoulder_pan']
+        for index in range(30):
+            self.bus.raw['shoulder_pan'] = raw + (2 if index % 2 else -2)
+            self.clock.advance(.05)
+            self.session.tick()
+            if self.session.active is None:
+                break
+        self.assertEqual(self.session.state, 'PAUSED_HOLD', self.session.fault)
+        evidence = self.session.last_endpoint_evidence
+        self.assertLess(evidence['desired_physical_fk_error_mm'], 5)
+        self.assertLess(evidence['measured_stable_s'], .3)
+        self.assertLessEqual(evidence['waited_after_ramp_s'], 1.05)
+
+    def test_invalid_strict_tolerance_is_rejected_without_motion(self):
+        self.command('engage_hold')
+        writes = len(self.bus.port_handler.sent)
+        for value in [True, -1, 0, float('inf')]:
+            with self.assertRaises(v2.SessionError):
+                self.command('move_relative', dx_mm=8, dy_mm=0, dz_mm=0,
+                             path_reviewed=True, strict_endpoint_mm=value)
+        self.assertEqual(len(self.bus.port_handler.sent), writes)
 
 
 if __name__ == '__main__': unittest.main()

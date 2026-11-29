@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "status": "observed",
+  "events": [
+    {
+      "utc": "2026-11-29T19:23:13.925225+00:00",
+      "monotonic_s": 1371956.843,
+      "kind": "initial_scene",
+      "evidence": {
+        "fixed": {
+          "pixel": [
+            291.0,
+            166.0
+          ],
+          "spread_px": 0.0,
+          "frames": [
+            {
+              "status": {
+                "count": 584870,
+                "size": [
+                  640,
+                  480
+                ],
+                "error": null,
+                "device": 2,
+                "backend": "dshow",
+                "age_s": 0.032
+              },
+              "blue": {
+                "center_px": [
+                  291.0,
+                  166.0
+                ],
+                "box_xywh": [
+                  281,
+                  152,
+                  20,
+                  26
+                ],
+                "box_area_px": 520,
+                "truncated": false
+              },
+              "path": "results\\real_voice_e2e_20261130\\left10-run-01\\post-close-readonly\\initial-fixed-0.jpg"
+            },
+            {
+              "status": {
+                "count": 584873,
+                "size": [
+                  640,
+                  480
+                ],
+                "error": null,
+                "device": 2,
+                "backend": "dshow",
+                "age_s": 0.078
+              },
+              "blue": {
+                "center_px": [
+                  291.0,
+                  166.0
+                ],
+                "box_xywh": [
+                  281,
+                  152,
+                  20,
+                  26
+                ],
+                "box_area_px": 520,
+                "truncated": false
+              },
+              "path": "results\\real_voice_e2e_20261130\\left10-run-01\\post-close-readonly\\initial-fixed-1.jpg"
+            },
+            {
+              "status": {
+                "count": 584876,
+                "size": [
+                  640,
+                  480
+                ],
+                "error": null,
+                "device": 2,
+                "backend": "dshow",
+                "age_s": 0.015
+              },
+              "blue": {
+                "center_px": [
+                  291.0,
+                  166.0
+                ],
+                "box_xywh": [
+                  281,
+                  152,
+                  20,
+                  26
+                ],
+                "box_area_px": 520,
+                "truncated": false
+              },
+              "path": "results\\real_voice_e2e_20261130\\left10-run-01\\post-close-readonly\\initial-fixed-2.jpg"
+            }
+          ],
+          "source_id": "mjpeg:http://127.0.0.1:8782/stream.mjpg",
+          "frame_id": 584876
+        },
+        "wrist": {
+          "pixel": [
+            271.0,
+            259.0
+          ],
+          "spread_px": 1.0,
+          "frames": [
+            {
+              "status": {
+                "count": 103681,
+                "size": [
+                  640,
+                  480
+                ],
+                "error": null,
+                "device": 1,
+                "backend": "dshow",
+                "age_s": 0.047
+              },
+              "blue": {
+                "center_px": [
+                  271.0,
+                  259.0
+                ],
+                "box_xywh": [
+                  235,
+                  223,
+                  75,
+                  74
+                ],
+                "box_area_px": 5550,
+                "truncated": false
+              },
+              "path": "results\\real_voice_e2e_20261130\\left10-run-01\\post-close-readonly\\initial-wrist-0.jpg"
+            },
+            {
+              "status": {
+                "count": 103684,
+                "size": [
+                  640,
+                  480
+                ],
+                "error": null,
+                "device": 1,
+                "backend": "dshow",
+                "age_s": 0.016
+              },
+              "blue": {
+                "center_px": [
+                  271.0,
+                  259.0
+                ],
+                "box_xywh": [
+                  235,
+                  225,
+                  75,
+                  71
+                ],
+                "box_area_px": 5325,
+                "truncated": false
+              },
+              "path": "results\\real_voice_e2e_20261130\\left10-run-01\\post-close-readonly\\initial-wrist-1.jpg"
+            },
+            {
+              "status": {
+                "count": 103686,
+                "size": [
+                  640,
+                  480
+                ],
+                "error": null,
+                "device": 1,
+                "backend": "dshow",
+                "age_s": 0.031
+              },
+              "blue": {
+                "center_px": [
+                  270.0,
+                  259.0
+                ],
+                "box_xywh": [
+                  235,
+                  224,
+                  75,
+                  72
+                ],
+                "box_area_px": 5400,
+                "truncated": false
+              },
+              "path": "results\\real_voice_e2e_20261130\\left10-run-01\\post-close-readonly\\initial-wrist-2.jpg"
+            }
+          ],
+          "source_id": "mjpeg:http://127.0.0.1:8780/stream.mjpg",
+          "frame_id": 103686
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:23:17.114426+00:00",
+      "monotonic_s": 1371960.031,
+      "kind": "initial_readonly",
+      "state": {
+        "outcome": "completed",
+        "xyz_mm": [
+          257.1521144314138,
+          2.541542167542583,
+          6.122015391411925
+        ],
+        "held": false,
+        "grip_contact": false,
+        "gripper_goal_raw": null,
+        "state": "OBSERVING",
+        "fault": null,
+        "endpoint_evidence": null,
+        "pause_reason": null,
+        "raw": {
+          "state": "OBSERVING",
+          "armed": false,
+          "fault": null,
+          "torque_may_be_enabled": true,
+          "adoption_observe_only": false,
+          "arm_only_ignore_gripper_status": false,
+          "isolated_gripper_status_count": 0,
+          "recover_transient_gripper_status": true,
+          "recovered_gripper_status_count": 0,
+          "actual": {
+            "status": {
+              "shoulder_pan": 0,
+              "shoulder_lift": 0,
+              "elbow_flex": 0,
+              "wrist_flex": 0,
+              "wrist_roll": 0,
+              "gripper": 0
+            },
+            "sampled_mono": 1371960.031,
+            "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+            "raw": {
+              "shoulder_pan": 2121,
+              "shoulder_lift": 1843,
+              "elbow_flex": 2718,
+              "wrist_flex": 2077,
+              "wrist_roll": 2155,
+              "gripper": 2244
+            },
+            "goal_raw": {
+              "shoulder_pan": 2122,
+              "shoulder_lift": 1837,
+              "elbow_flex": 2703,
+              "wrist_flex": 2073,
+              "wrist_roll": 2155,
+              "gripper": 2238
+            },
+            "torque": {
+              "shoulder_pan": 1,
+              "shoulder_lift": 1,
+              "elbow_flex": 1,
+              "wrist_flex": 1,
+              "wrist_roll": 1,
+              "gripper": 1
+            },
+            "voltage_raw": {
+              "shoulder_pan": 49,
+              "shoulder_lift": 49,
+              "elbow_flex": 49,
+              "wrist_flex": 49,
+              "wrist_roll": 49,
+              "gripper": 48
+            },
+            "temperature_raw": {
+              "shoulder_pan": 23,
+              "shoulder_lift": 25,
+              "elbow_flex": 26,
+              "wrist_flex": 24,
+              "wrist_roll": 23,
+              "gripper": 24
+            }
+          },
+          "goals_raw": {},
+          "gripper_goal_raw": null,
+          "active": null,
+          "pause_reason": null,
+          "pause_strategy": null,
+          "last_endpoint_evidence": null,
+          "static_compensation_blocked": false,
+          "fault_snapshot": null,
+          "calibration_raw": {
+            "shoulder_pan": {
+              "min": 820,
+              "max": 3445
+            },
+            "shoulder_lift": {
+              "min": 792,
+              "max": 3206
+            },
+            "elbow_flex": {
+              "min": 904,
+              "max": 3102
+            },
+            "wrist_flex": {
+              "min": 919,
+              "max": 3204
+            },
+            "wrist_roll": {
+              "min": 0,
+              "max": 4095
+            },
+            "gripper": {
+              "min": 2043,
+              "max": 3506
+            }
+          },
+          "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:23:17.115432+00:00",
+      "monotonic_s": 1371960.031,
+      "kind": "finished",
+      "status": "observed",
+      "message": "No motion, enable or torque release requested"
+    }
+  ],
+  "message": "No motion, enable or torque release requested"
+}

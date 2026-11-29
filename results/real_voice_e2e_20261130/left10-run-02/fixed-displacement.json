@@ -1,0 +1,31 @@
+{
+  "scope": "same closed-grip occlusion state, fixed camera paper-local displacement",
+  "start_center_px": [
+    293.0,
+    161.0
+  ],
+  "support_center_px": [
+    294.0,
+    157.0
+  ],
+  "delta_paper_local_mm": [
+    1.41159606494671,
+    -6.664369346526025
+  ],
+  "distance_mm": 6.812225938523234,
+  "grid_pitch_mm_assumed": [
+    50.0,
+    50.0
+  ],
+  "scale_measured": false,
+  "robot_base_registered": false,
+  "encoder_fk_requested_base_delta_mm": [
+    0.0,
+    10.0
+  ],
+  "encoder_fk_actual_base_delta_mm": [
+    -0.2364538498830484,
+    7.674656854244136
+  ],
+  "warning": "Independent image estimate is paper-local and uses assumed 50 mm pitch; it is not a robot-base ground-truth measurement."
+}

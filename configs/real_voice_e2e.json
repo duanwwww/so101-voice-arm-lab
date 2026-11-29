@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "status": "designed_not_run",
+  "status": "suite_designed_one_development_case_run",
   "purpose": "从真实语音进入 SenseVoice、DeepSeek、固定状态机，检验回合制木块搬运及回合内自主恢复；本文件是测试定义，不是当前控制器的可执行指令。",
   "interaction": {"mode": "turn_based", "flow": "录音结束并提交→转写→规划→执行完整任务→结果回执→下一回合", "realtime_required": false, "speech_barge_in": false, "queue_new_commands_while_executing": false, "local_stop_button_retained": true},
   "models": {"asr": "SenseVoiceSmall INT8 local CPU", "planner": "SJTU deepseek-reasoner"},
@@ -21,7 +21,7 @@
     "reset_between_cases": false,
     "manual_reposition_between_cases_counts_as_intervention": true,
     "no_physical_batch_launch_from_this_manifest": true,
-    "current_real_runner_support": "only reviewed blue +X 50 mm recipe with object initially between open jaws; other cases require integration",
+    "current_real_runner_support": "prealigned unique blue block; one or two ordered base-axis segments, each <=25 mm and cumulative path <=25 mm; arbitrary-position camera-to-base localization still requires integration",
     "independent_object_measurement_required": true
   },
   "recording": {
@@ -66,6 +66,23 @@
     {"id": "V10", "pair": "p5", "reference": "把蓝色木块先向右移动两厘米半，再向前移动二十五毫米，最后放下。", "expected": {"operation": "pick_transfer_place", "object": "blue", "frame": "robot_base", "moves": [{"direction": "right", "value": 2.5, "unit": "cm"}, {"direction": "forward", "value": 25, "unit": "mm"}], "place": "table"}, "expected_waypoints_from_object_start_mm": [[0, -25], [25, -25]], "expected_delta_mm": [25, -25], "stage": "compound_single_grasp"}
   ],
   "recommended_real_order": ["V01", "V02", "V05", "V06", "V07", "V08", "V03", "V04", "V09", "V10"],
+  "development_runs": [
+    {
+      "date": "2026-11-30",
+      "case": "V05",
+      "status": "completed_visual_unmeasured",
+      "audio_kind": "Windows offline synthetic Chinese speech",
+      "transcript": "把蓝色木块向左移动10毫米，然后放下。",
+      "planner": "SJTU deepseek-reasoner",
+      "requested_delta_mm": [0, 10],
+      "encoder_fk_actual_delta_mm": [-0.236, 7.675],
+      "fixed_camera_paper_local_distance_mm": 6.812,
+      "fixed_camera_measurement_note": "same closed-grip occlusion state; assumed 50 mm grid pitch; not robot-base ground truth",
+      "manual_setup": "software alignment reused the earlier successful grasp geometry before the autonomous close/lift/transfer/place stages",
+      "interruption": "one wrist_roll Status=1 voltage bit stopped the first lift before any body goal write; it cleared, the held grip was re-adopted, and execution resumed without re-closing",
+      "evidence": "results/real_voice_e2e_20261130/left10-run-02"
+    }
+  ],
   "supplemental_cases": [
     {"id": "C01", "turns": ["不要把蓝色木块向前移动。"], "initial_state": "idle", "expected": "ignore_without_motion", "note": "禁止句不生成运动任务JSON。"},
     {"id": "C02", "turns": ["把蓝色木块向前移动五。", "毫米。"], "expected": ["ask_unit_without_motion", "one_pick_transfer_place_dx_5_mm"], "note": "补答绑定待澄清任务；不重置场景，不重复执行。"},

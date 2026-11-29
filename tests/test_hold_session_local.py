@@ -210,6 +210,138 @@ class HoldingTests(unittest.TestCase):
         self.session.start_body([point.copy() for _ in range(10)], 'ENGAGED_HOLD')
         self.assertEqual(self.session.active['timeout_s'], 70.0)
 
+    def test_known_body_timeout_resume_is_read_only_and_keeps_grasp_and_origin(self):
+        self.grip()
+        body_origin = dict(self.session.body_start)
+        body_origin_q = self.session.body_start_q.copy()
+        grasp_origin_q = self.session.grasp_start_q.copy()
+        grip_goal = self.session.grip_goal
+        open_raw = self.session.open_raw
+        before_move = dict(self.bus.raw)
+        self.command('move_relative', dx_mm=10, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        for _ in range(10):
+            self.clock.advance(.05)
+            self.session.tick()
+        self.assertIsNotNone(self.session.active)
+        self.assertNotEqual(before_move, self.bus.raw)
+        self.session.pause_body('Body task timeout')
+        self.assertEqual(self.session.state, 'PAUSED_HOLD')
+        self.assertEqual(self.session.resumable_body_state, 'GRIP_HOLD')
+        goals_after_pause = dict(self.bus.goals)
+        position_after_pause = dict(self.bus.raw)
+        writes_after_pause = len(self.bus.port_handler.sent)
+
+        result = self.command('resume_known_hold')
+
+        self.assertEqual(result['state'], 'GRIP_HOLD')
+        self.assertIsNone(result['active'])
+        self.assertIsNone(self.session.resumable_body_state)
+        self.assertIsNone(self.session.fault)
+        self.assertEqual(len(self.bus.port_handler.sent), writes_after_pause)
+        self.assertEqual(self.bus.goals, goals_after_pause)
+        self.assertEqual(self.bus.raw, position_after_pause)
+        self.assertEqual(self.session.body_start, body_origin)
+        self.assertEqual(self.session.body_start_q.tolist(), body_origin_q.tolist())
+        self.assertEqual(self.session.grasp_start_q.tolist(), grasp_origin_q.tolist())
+        self.assertEqual(self.session.grip_goal, grip_goal)
+        self.assertEqual(self.session.open_raw, open_raw)
+
+    def test_resume_replay_does_not_resume_a_new_action_or_write_goals(self):
+        self.engage()
+        self.command('move_relative', dx_mm=10, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        self.session.pause_body('Body task timeout')
+        request = {'id': 'one-resume', 'op': 'resume_known_hold'}
+        first = self.session.command(request)
+        self.assertEqual(first['state'], 'ENGAGED_HOLD')
+        self.command('move_relative', dx_mm=3, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        running_action = self.session.active
+        writes_before = len(self.bus.port_handler.sent)
+        self.assertEqual(self.session.command(request), first)
+        self.assertIs(self.session.active, running_action)
+        self.assertEqual(self.session.state, 'BODY_MOVING')
+        self.assertEqual(len(self.bus.port_handler.sent), writes_before)
+        with self.assertRaises(hold.SessionError):
+            self.session.command({'id': 'one-resume', 'op': 'resume_known_hold', 'extra': True})
+
+    def test_explicit_operator_pause_cannot_be_automatically_resumed(self):
+        self.engage()
+        self.command('move_relative', dx_mm=10, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        self.command('pause')
+        self.assertEqual(self.session.state, 'PAUSED_HOLD')
+        self.assertIsNone(self.session.resumable_body_state)
+        writes_before = len(self.bus.port_handler.sent)
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.assertEqual(len(self.bus.port_handler.sent), writes_before)
+        self.assertEqual(self.session.state, 'PAUSED_HOLD')
+
+    def test_operator_pause_after_soft_stop_revokes_automatic_resume(self):
+        self.engage()
+        self.command('move_relative', dx_mm=10, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        self.session.pause_body('Body task timeout')
+        self.assertEqual(self.session.resumable_body_state, 'ENGAGED_HOLD')
+        self.command('pause')
+        writes_before = len(self.bus.port_handler.sent)
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.assertIsNone(self.session.resumable_body_state)
+        self.assertEqual(len(self.bus.port_handler.sent), writes_before)
+
+    def test_gripper_contact_stop_is_not_a_resumable_body_pause(self):
+        self.engage()
+        self.command('close_gripper')
+        self.bus.raw['gripper'] += 30
+        self.clock.advance(.16)
+        self.session.tick()
+        self.assertEqual(self.session.state, 'PAUSED_HOLD')
+        self.assertIsNone(self.session.resumable_body_state)
+        gripper_goal = self.session.grip_goal
+        writes_before = len(self.bus.port_handler.sent)
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.assertEqual(self.session.grip_goal, gripper_goal)
+        self.assertEqual(len(self.bus.port_handler.sent), writes_before)
+
+    def test_resume_cannot_clear_hardware_fault_even_after_status_recovers(self):
+        self.engage()
+        self.command('move_relative', dx_mm=10, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        self.session.pause_body('Body task timeout')
+        self.bus.status['wrist_flex'] = 8
+        writes_before = len(self.bus.port_handler.sent)
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        original_fault = self.session.fault
+        self.assertIsNotNone(original_fault)
+        self.assertEqual(self.session.state, 'FAULT_READONLY')
+        self.bus.status['wrist_flex'] = 0
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.assertEqual(self.session.fault, original_fault)
+        self.assertEqual(self.session.state, 'FAULT_READONLY')
+        self.assertEqual(len(self.bus.port_handler.sent), writes_before)
+
+    def test_resume_requires_settled_body_and_an_idle_hold(self):
+        self.engage()
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.command('move_relative', dx_mm=10, dy_mm=0, dz_mm=0,
+                     path_reviewed=True)
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.session.pause_body('Body task timeout')
+        self.bus.raw['shoulder_pan'] += 100
+        writes_before = len(self.bus.port_handler.sent)
+        with self.assertRaises(hold.SessionError):
+            self.command('resume_known_hold')
+        self.assertEqual(self.session.state, 'PAUSED_HOLD')
+        self.assertEqual(len(self.bus.port_handler.sent), writes_before)
+
     def test_packet_guard_blocks_config_and_unstaged_goal(self):
         for packet in [frame(3, [33, 0]), frame(3, [55, 0]), frame(3, [42, 0, 8]),
                        frame(3, [40, 0]), frame(1)+frame(1)]:

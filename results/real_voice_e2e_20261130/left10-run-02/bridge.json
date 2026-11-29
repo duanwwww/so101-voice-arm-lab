@@ -1,0 +1,5624 @@
+{
+  "state": "HOLDING_UNKNOWN",
+  "armed": true,
+  "torque_may_be_enabled": true,
+  "fault": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+  "fault_snapshot": {
+    "reason": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+    "actual": {
+      "status": {
+        "shoulder_pan": 0,
+        "shoulder_lift": 0,
+        "elbow_flex": 0,
+        "wrist_flex": 0,
+        "wrist_roll": 1,
+        "gripper": 0
+      },
+      "sampled_mono": 1372738.89,
+      "sampling_note": "Sequential register samples, not simultaneous physical metrology"
+    },
+    "goals": {
+      "shoulder_pan": 2123,
+      "shoulder_lift": 1975,
+      "elbow_flex": 2624,
+      "wrist_flex": 2017,
+      "wrist_roll": 2155,
+      "gripper": 2240
+    },
+    "active": {
+      "kind": "body",
+      "points": [
+        [
+          -0.014574029198949592,
+          -0.07754813940862795,
+          0.9687382888950272,
+          -0.05731823159828331,
+          0.16488213560081924,
+          0.10235760295176571
+        ],
+        [
+          -0.014571710251795083,
+          -0.11877905611920583,
+          0.9841446908581061,
+          -0.046042839148829395,
+          0.16481889023438573,
+          0.10235760295176571
+        ]
+      ],
+      "physical_points": [
+        [
+          -0.020711450744424157,
+          -0.0867542717268398,
+          1.0669370336226203,
+          -0.02663112387091048,
+          0.16488213560081924,
+          0.10235760295176571
+        ],
+        [
+          -0.02070913179726965,
+          -0.12798518843741769,
+          1.0823434355856991,
+          -0.01535573142145657,
+          0.16481889023438573,
+          0.10235760295176571
+        ]
+      ],
+      "index": 0,
+      "final_state": "GRIP_HOLD",
+      "settle_since": null,
+      "started": 1372738.828,
+      "strict_endpoint_mm": null,
+      "strict_horizontal_z_mm": null,
+      "measured_stable_since": null,
+      "measured_stable_raw": null,
+      "waypoint_start_raw": {
+        "shoulder_pan": 2119,
+        "shoulder_lift": 1969,
+        "elbow_flex": 2688,
+        "wrist_flex": 2037,
+        "wrist_roll": 2155
+      },
+      "waypoint_start_goals": {
+        "shoulder_pan": 2123,
+        "shoulder_lift": 1975,
+        "elbow_flex": 2624,
+        "wrist_flex": 2017,
+        "wrist_roll": 2155
+      },
+      "timeout_s": 40.0
+    }
+  },
+  "records": [
+    {
+      "utc": "2026-11-29T19:36:12.631609+00:00",
+      "mono": 1372735.546,
+      "kind": "session_started",
+      "data": {
+        "robot_id": "voice_arm_so101_20261129_b",
+        "port": "COM11",
+        "no_automatic_torque_release": true
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.637633+00:00",
+      "mono": 1372735.562,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0001:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.661719+00:00",
+      "mono": 1372735.578,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.578,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 24,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.669718+00:00",
+      "mono": 1372735.593,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.578,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.670780+00:00",
+      "mono": 1372735.593,
+      "kind": "command_result",
+      "data": {
+        "state": "OBSERVING",
+        "armed": false,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372735.578,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2321
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2328
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {},
+        "gripper_goal_raw": null,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.672270+00:00",
+      "mono": 1372735.593,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0002:adopt_hold",
+        "op": "adopt_hold",
+        "expected_goals": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "open_raw": 2328
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.679914+00:00",
+      "mono": 1372735.593,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.593,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.688914+00:00",
+      "mono": 1372735.609,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.609,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.690915+00:00",
+      "mono": 1372735.609,
+      "kind": "read_only_adopted",
+      "data": {
+        "actual_raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "expected_goals": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "open_raw": 2328,
+        "writes_or_enable_sent": false
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.694291+00:00",
+      "mono": 1372735.609,
+      "kind": "command_result",
+      "data": {
+        "state": "ENGAGED_HOLD",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": true,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372735.609,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2321
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2328
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 25,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "gripper_goal_raw": 2328,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.698952+00:00",
+      "mono": 1372735.625,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0003:close_gripper",
+        "op": "close_gripper",
+        "max_raw": 90
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.706951+00:00",
+      "mono": 1372735.625,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.625,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.709949+00:00",
+      "mono": 1372735.625,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372735.625,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2321
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2328
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "gripper_goal_raw": 2328,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.717255+00:00",
+      "mono": 1372735.64,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.64,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2328
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.719700+00:00",
+      "mono": 1372735.64,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2320
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.721707+00:00",
+      "mono": 1372735.64,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0004:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.729652+00:00",
+      "mono": 1372735.656,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.64,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2320
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.732653+00:00",
+      "mono": 1372735.656,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372735.64,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2321
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2320
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 25,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2320
+        },
+        "gripper_goal_raw": 2320,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.740653+00:00",
+      "mono": 1372735.656,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.656,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2320
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.820323+00:00",
+      "mono": 1372735.734,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.734,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2320
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.898759+00:00",
+      "mono": 1372735.812,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.812,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2321
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2320
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.902756+00:00",
+      "mono": 1372735.828,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2312
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.976762+00:00",
+      "mono": 1372735.89,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.89,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2320
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2312
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.986363+00:00",
+      "mono": 1372735.906,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0005:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:12.995721+00:00",
+      "mono": 1372735.921,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.906,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2319
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2312
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.000734+00:00",
+      "mono": 1372735.921,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372735.906,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2319
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2312
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2312
+        },
+        "gripper_goal_raw": 2312,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.011735+00:00",
+      "mono": 1372735.937,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372735.921,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2318
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2312
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.083796+00:00",
+      "mono": 1372736.0,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.0,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2315
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2312
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.089885+00:00",
+      "mono": 1372736.015,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2304
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.160956+00:00",
+      "mono": 1372736.078,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.078,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2313
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2304
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.238712+00:00",
+      "mono": 1372736.156,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.156,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2309
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2304
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 45,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.256758+00:00",
+      "mono": 1372736.171,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0006:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.268141+00:00",
+      "mono": 1372736.187,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.187,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2307
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2304
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.273141+00:00",
+      "mono": 1372736.187,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372736.187,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2307
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2304
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2304
+        },
+        "gripper_goal_raw": 2304,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.284385+00:00",
+      "mono": 1372736.203,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.203,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2307
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2304
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 24,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.289391+00:00",
+      "mono": 1372736.203,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2296
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.362536+00:00",
+      "mono": 1372736.281,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.281,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2305
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2296
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.441451+00:00",
+      "mono": 1372736.359,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.359,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2300
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2296
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.446450+00:00",
+      "mono": 1372736.359,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2288
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.517095+00:00",
+      "mono": 1372736.437,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.437,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2295
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2288
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.529909+00:00",
+      "mono": 1372736.453,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0007:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.540915+00:00",
+      "mono": 1372736.468,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.453,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2293
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2288
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.544920+00:00",
+      "mono": 1372736.468,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372736.453,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2293
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2288
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2288
+        },
+        "gripper_goal_raw": 2288,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.555160+00:00",
+      "mono": 1372736.468,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.468,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2293
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2288
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.626928+00:00",
+      "mono": 1372736.546,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.546,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2291
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2288
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 47,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.632335+00:00",
+      "mono": 1372736.546,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2280
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.704277+00:00",
+      "mono": 1372736.625,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.625,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2290
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2280
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.766866+00:00",
+      "mono": 1372736.687,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.687,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2285
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2280
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.800699+00:00",
+      "mono": 1372736.718,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0008:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.810821+00:00",
+      "mono": 1372736.734,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.718,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2284
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2280
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.816817+00:00",
+      "mono": 1372736.734,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372736.718,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2284
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2280
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2280
+        },
+        "gripper_goal_raw": 2280,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.828814+00:00",
+      "mono": 1372736.75,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.75,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2284
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2280
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 24,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.834818+00:00",
+      "mono": 1372736.75,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2272
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.907324+00:00",
+      "mono": 1372736.828,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.828,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2282
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2272
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.983715+00:00",
+      "mono": 1372736.906,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.906,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2277
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2272
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 31,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:13.990711+00:00",
+      "mono": 1372736.906,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2264
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.063209+00:00",
+      "mono": 1372736.984,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372736.984,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2271
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2264
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.073859+00:00",
+      "mono": 1372737.0,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0009:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.085581+00:00",
+      "mono": 1372737.0,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.0,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2270
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2264
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.091587+00:00",
+      "mono": 1372737.015,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372737.0,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2270
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2264
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2264
+        },
+        "gripper_goal_raw": 2264,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.104236+00:00",
+      "mono": 1372737.031,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.015,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2268
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2264
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.183572+00:00",
+      "mono": 1372737.109,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.093,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2268
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2264
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.192259+00:00",
+      "mono": 1372737.109,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2256
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.276068+00:00",
+      "mono": 1372737.203,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.187,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2264
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2256
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 47,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.354794+00:00",
+      "mono": 1372737.281,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.265,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2260
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2256
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.364514+00:00",
+      "mono": 1372737.281,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2248
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.372521+00:00",
+      "mono": 1372737.296,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0010:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.385514+00:00",
+      "mono": 1372737.312,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.296,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2260
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2248
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.392515+00:00",
+      "mono": 1372737.312,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372737.296,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2260
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2248
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2248
+        },
+        "gripper_goal_raw": 2248,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": null
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.409204+00:00",
+      "mono": 1372737.328,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.328,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2260
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2248
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.493007+00:00",
+      "mono": 1372737.406,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.406,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2256
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2248
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.569307+00:00",
+      "mono": 1372737.484,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.484,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2256
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2248
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 47,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.579307+00:00",
+      "mono": 1372737.5,
+      "kind": "goal_written",
+      "data": {
+        "reason": "gripper_close",
+        "raw": {
+          "gripper": 2240
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.645817+00:00",
+      "mono": 1372737.562,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.562,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2255
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.653825+00:00",
+      "mono": 1372737.578,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0011:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.667664+00:00",
+      "mono": 1372737.593,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.578,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2255
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.675928+00:00",
+      "mono": 1372737.593,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372737.578,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2255
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "gripper_goal_raw": 2240,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": 1372737.562
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.690857+00:00",
+      "mono": 1372737.609,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.609,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 24,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.771028+00:00",
+      "mono": 1372737.687,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.687,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 24,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.846802+00:00",
+      "mono": 1372737.765,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.765,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 24,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.924948+00:00",
+      "mono": 1372737.843,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.843,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.937153+00:00",
+      "mono": 1372737.859,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0012:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.953146+00:00",
+      "mono": 1372737.875,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.875,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.961591+00:00",
+      "mono": 1372737.875,
+      "kind": "command_result",
+      "data": {
+        "state": "CLOSING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372737.875,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2254
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 25,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "gripper_goal_raw": 2240,
+        "active": {
+          "kind": "closing",
+          "floor": 2238,
+          "contact_since": 1372737.562
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.975183+00:00",
+      "mono": 1372737.89,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372737.89,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 49,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:14.983185+00:00",
+      "mono": 1372737.906,
+      "kind": "grip_hold",
+      "data": {
+        "lag_raw": 14,
+        "goal_raw": 2240,
+        "note": "Encoder lag is only contact evidence; camera/operator must confirm object capture"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.220697+00:00",
+      "mono": 1372738.14,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0013:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.234208+00:00",
+      "mono": 1372738.156,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372738.156,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.243210+00:00",
+      "mono": 1372738.156,
+      "kind": "command_result",
+      "data": {
+        "state": "GRIP_HOLD",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372738.156,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2254
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 25,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "gripper_goal_raw": 2240,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.761628+00:00",
+      "mono": 1372738.687,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372738.671,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 25,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.844490+00:00",
+      "mono": 1372738.765,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0014:move_relative",
+        "op": "move_relative",
+        "dx_mm": 0.0,
+        "dy_mm": 0.0,
+        "dz_mm": 8.0,
+        "path_reviewed": true,
+        "compensate_static_error": true
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.864251+00:00",
+      "mono": 1372738.781,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372738.781,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 24,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.881253+00:00",
+      "mono": 1372738.796,
+      "kind": "relative_plan_validated",
+      "data": {
+        "delta_mm": [
+          0.0,
+          0.0,
+          8.0
+        ],
+        "waypoints": [
+          {
+            "fraction": 0.5,
+            "residual_m": 6.970317598364101e-05,
+            "body_delta_deg": [
+              0.00013447156459562746,
+              2.333290987316408,
+              0.9112088130035279,
+              0.6279951523528834,
+              0.003498963518770282
+            ],
+            "orientation_delta_deg": 0.7940952274341438,
+            "session_orientation_delta_deg": 0.7940952274341438
+          },
+          {
+            "fraction": 1.0,
+            "residual_m": 6.965456060765025e-05,
+            "body_delta_deg": [
+              0.0002673374494628507,
+              4.69564850028794,
+              1.7939306229700125,
+              1.274027552060268,
+              0.007122656089168882
+            ],
+            "orientation_delta_deg": 1.6277068839821676,
+            "session_orientation_delta_deg": 1.6277068839821676
+          }
+        ],
+        "collision_sensor": false
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.897252+00:00",
+      "mono": 1372738.812,
+      "kind": "static_tracking_compensation",
+      "data": {
+        "bias_raw_actual_minus_goal": {
+          "shoulder_pan": -4,
+          "shoulder_lift": -6,
+          "elbow_flex": 64,
+          "wrist_flex": 20,
+          "wrist_roll": 0
+        },
+        "bias_deg": {
+          "shoulder_pan": -0.3516483516483517,
+          "shoulder_lift": -0.5274725274725275,
+          "elbow_flex": 5.626373626373627,
+          "wrist_flex": 1.7582417582417582,
+          "wrist_roll": 0.0
+        },
+        "method": "command target = desired physical joint target - measured static bias"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.913961+00:00",
+      "mono": 1372738.828,
+      "kind": "command_result",
+      "data": {
+        "state": "BODY_MOVING",
+        "armed": true,
+        "fault": null,
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 0,
+            "gripper": 0
+          },
+          "sampled_mono": 1372738.781,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2254
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 24,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "gripper_goal_raw": 2240,
+        "active": {
+          "kind": "body",
+          "points": [
+            [
+              -0.014574029198949592,
+              -0.07754813940862795,
+              0.9687382888950272,
+              -0.05731823159828331,
+              0.16488213560081924,
+              0.10235760295176571
+            ],
+            [
+              -0.014571710251795083,
+              -0.11877905611920583,
+              0.9841446908581061,
+              -0.046042839148829395,
+              0.16481889023438573,
+              0.10235760295176571
+            ]
+          ],
+          "physical_points": [
+            [
+              -0.020711450744424157,
+              -0.0867542717268398,
+              1.0669370336226203,
+              -0.02663112387091048,
+              0.16488213560081924,
+              0.10235760295176571
+            ],
+            [
+              -0.02070913179726965,
+              -0.12798518843741769,
+              1.0823434355856991,
+              -0.01535573142145657,
+              0.16481889023438573,
+              0.10235760295176571
+            ]
+          ],
+          "index": 0,
+          "final_state": "GRIP_HOLD",
+          "settle_since": null,
+          "started": 1372738.828,
+          "strict_endpoint_mm": null,
+          "strict_horizontal_z_mm": null,
+          "measured_stable_since": null,
+          "measured_stable_raw": null,
+          "waypoint_start_raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155
+          },
+          "waypoint_start_goals": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155
+          },
+          "timeout_s": 40.0
+        },
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": null,
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.936925+00:00",
+      "mono": 1372738.859,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 0,
+          "gripper": 0
+        },
+        "sampled_mono": 1372738.859,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.952234+00:00",
+      "mono": 1372738.875,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0015:observe",
+        "op": "observe"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.966234+00:00",
+      "mono": 1372738.89,
+      "kind": "fault_readonly",
+      "data": {
+        "reason": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 1,
+            "gripper": 0
+          },
+          "sampled_mono": 1372738.89,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology"
+        },
+        "goals": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "active": {
+          "kind": "body",
+          "points": [
+            [
+              -0.014574029198949592,
+              -0.07754813940862795,
+              0.9687382888950272,
+              -0.05731823159828331,
+              0.16488213560081924,
+              0.10235760295176571
+            ],
+            [
+              -0.014571710251795083,
+              -0.11877905611920583,
+              0.9841446908581061,
+              -0.046042839148829395,
+              0.16481889023438573,
+              0.10235760295176571
+            ]
+          ],
+          "physical_points": [
+            [
+              -0.020711450744424157,
+              -0.0867542717268398,
+              1.0669370336226203,
+              -0.02663112387091048,
+              0.16488213560081924,
+              0.10235760295176571
+            ],
+            [
+              -0.02070913179726965,
+              -0.12798518843741769,
+              1.0823434355856991,
+              -0.01535573142145657,
+              0.16481889023438573,
+              0.10235760295176571
+            ]
+          ],
+          "index": 0,
+          "final_state": "GRIP_HOLD",
+          "settle_since": null,
+          "started": 1372738.828,
+          "strict_endpoint_mm": null,
+          "strict_horizontal_z_mm": null,
+          "measured_stable_since": null,
+          "measured_stable_raw": null,
+          "waypoint_start_raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155
+          },
+          "waypoint_start_goals": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155
+          },
+          "timeout_s": 40.0
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.983977+00:00",
+      "mono": 1372738.906,
+      "kind": "observation",
+      "data": {
+        "status": {
+          "shoulder_pan": 0,
+          "shoulder_lift": 0,
+          "elbow_flex": 0,
+          "wrist_flex": 0,
+          "wrist_roll": 1,
+          "gripper": 0
+        },
+        "sampled_mono": 1372738.89,
+        "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+        "raw": {
+          "shoulder_pan": 2119,
+          "shoulder_lift": 1969,
+          "elbow_flex": 2688,
+          "wrist_flex": 2037,
+          "wrist_roll": 2155,
+          "gripper": 2254
+        },
+        "goal_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "torque": {
+          "shoulder_pan": 1,
+          "shoulder_lift": 1,
+          "elbow_flex": 1,
+          "wrist_flex": 1,
+          "wrist_roll": 1,
+          "gripper": 1
+        },
+        "voltage_raw": {
+          "shoulder_pan": 48,
+          "shoulder_lift": 48,
+          "elbow_flex": 48,
+          "wrist_flex": 48,
+          "wrist_roll": 48,
+          "gripper": 48
+        },
+        "temperature_raw": {
+          "shoulder_pan": 23,
+          "shoulder_lift": 24,
+          "elbow_flex": 30,
+          "wrist_flex": 25,
+          "wrist_roll": 23,
+          "gripper": 24
+        }
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:15.995517+00:00",
+      "mono": 1372738.921,
+      "kind": "command_result",
+      "data": {
+        "state": "FAULT_READONLY",
+        "armed": true,
+        "fault": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 1,
+            "gripper": 0
+          },
+          "sampled_mono": 1372738.89,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2254
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "gripper_goal_raw": 2240,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": {
+          "reason": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+          "actual": {
+            "status": {
+              "shoulder_pan": 0,
+              "shoulder_lift": 0,
+              "elbow_flex": 0,
+              "wrist_flex": 0,
+              "wrist_roll": 1,
+              "gripper": 0
+            },
+            "sampled_mono": 1372738.89,
+            "sampling_note": "Sequential register samples, not simultaneous physical metrology"
+          },
+          "goals": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "active": {
+            "kind": "body",
+            "points": [
+              [
+                -0.014574029198949592,
+                -0.07754813940862795,
+                0.9687382888950272,
+                -0.05731823159828331,
+                0.16488213560081924,
+                0.10235760295176571
+              ],
+              [
+                -0.014571710251795083,
+                -0.11877905611920583,
+                0.9841446908581061,
+                -0.046042839148829395,
+                0.16481889023438573,
+                0.10235760295176571
+              ]
+            ],
+            "physical_points": [
+              [
+                -0.020711450744424157,
+                -0.0867542717268398,
+                1.0669370336226203,
+                -0.02663112387091048,
+                0.16488213560081924,
+                0.10235760295176571
+              ],
+              [
+                -0.02070913179726965,
+                -0.12798518843741769,
+                1.0823434355856991,
+                -0.01535573142145657,
+                0.16481889023438573,
+                0.10235760295176571
+              ]
+            ],
+            "index": 0,
+            "final_state": "GRIP_HOLD",
+            "settle_since": null,
+            "started": 1372738.828,
+            "strict_endpoint_mm": null,
+            "strict_horizontal_z_mm": null,
+            "measured_stable_since": null,
+            "measured_stable_raw": null,
+            "waypoint_start_raw": {
+              "shoulder_pan": 2119,
+              "shoulder_lift": 1969,
+              "elbow_flex": 2688,
+              "wrist_flex": 2037,
+              "wrist_roll": 2155
+            },
+            "waypoint_start_goals": {
+              "shoulder_pan": 2123,
+              "shoulder_lift": 1975,
+              "elbow_flex": 2624,
+              "wrist_flex": 2017,
+              "wrist_roll": 2155
+            },
+            "timeout_s": 40.0
+          }
+        },
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:16.008546+00:00",
+      "mono": 1372738.921,
+      "kind": "command",
+      "data": {
+        "id": "real-transfer:0016:exit",
+        "op": "exit"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:16.017337+00:00",
+      "mono": 1372738.937,
+      "kind": "command_result",
+      "data": {
+        "state": "HOLDING_UNKNOWN",
+        "armed": true,
+        "fault": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+        "torque_may_be_enabled": true,
+        "adoption_observe_only": false,
+        "arm_only_ignore_gripper_status": false,
+        "isolated_gripper_status_count": 0,
+        "recover_transient_gripper_status": true,
+        "recovered_gripper_status_count": 0,
+        "actual": {
+          "status": {
+            "shoulder_pan": 0,
+            "shoulder_lift": 0,
+            "elbow_flex": 0,
+            "wrist_flex": 0,
+            "wrist_roll": 1,
+            "gripper": 0
+          },
+          "sampled_mono": 1372738.89,
+          "sampling_note": "Sequential register samples, not simultaneous physical metrology",
+          "raw": {
+            "shoulder_pan": 2119,
+            "shoulder_lift": 1969,
+            "elbow_flex": 2688,
+            "wrist_flex": 2037,
+            "wrist_roll": 2155,
+            "gripper": 2254
+          },
+          "goal_raw": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "torque": {
+            "shoulder_pan": 1,
+            "shoulder_lift": 1,
+            "elbow_flex": 1,
+            "wrist_flex": 1,
+            "wrist_roll": 1,
+            "gripper": 1
+          },
+          "voltage_raw": {
+            "shoulder_pan": 48,
+            "shoulder_lift": 48,
+            "elbow_flex": 48,
+            "wrist_flex": 48,
+            "wrist_roll": 48,
+            "gripper": 48
+          },
+          "temperature_raw": {
+            "shoulder_pan": 23,
+            "shoulder_lift": 24,
+            "elbow_flex": 30,
+            "wrist_flex": 25,
+            "wrist_roll": 23,
+            "gripper": 24
+          }
+        },
+        "goals_raw": {
+          "shoulder_pan": 2123,
+          "shoulder_lift": 1975,
+          "elbow_flex": 2624,
+          "wrist_flex": 2017,
+          "wrist_roll": 2155,
+          "gripper": 2240
+        },
+        "gripper_goal_raw": 2240,
+        "active": null,
+        "pause_reason": null,
+        "pause_strategy": null,
+        "last_endpoint_evidence": null,
+        "static_compensation_blocked": false,
+        "fault_snapshot": {
+          "reason": "Nonzero raw Status: {'shoulder_pan': 0, 'shoulder_lift': 0, 'elbow_flex': 0, 'wrist_flex': 0, 'wrist_roll': 1, 'gripper': 0}",
+          "actual": {
+            "status": {
+              "shoulder_pan": 0,
+              "shoulder_lift": 0,
+              "elbow_flex": 0,
+              "wrist_flex": 0,
+              "wrist_roll": 1,
+              "gripper": 0
+            },
+            "sampled_mono": 1372738.89,
+            "sampling_note": "Sequential register samples, not simultaneous physical metrology"
+          },
+          "goals": {
+            "shoulder_pan": 2123,
+            "shoulder_lift": 1975,
+            "elbow_flex": 2624,
+            "wrist_flex": 2017,
+            "wrist_roll": 2155,
+            "gripper": 2240
+          },
+          "active": {
+            "kind": "body",
+            "points": [
+              [
+                -0.014574029198949592,
+                -0.07754813940862795,
+                0.9687382888950272,
+                -0.05731823159828331,
+                0.16488213560081924,
+                0.10235760295176571
+              ],
+              [
+                -0.014571710251795083,
+                -0.11877905611920583,
+                0.9841446908581061,
+                -0.046042839148829395,
+                0.16481889023438573,
+                0.10235760295176571
+              ]
+            ],
+            "physical_points": [
+              [
+                -0.020711450744424157,
+                -0.0867542717268398,
+                1.0669370336226203,
+                -0.02663112387091048,
+                0.16488213560081924,
+                0.10235760295176571
+              ],
+              [
+                -0.02070913179726965,
+                -0.12798518843741769,
+                1.0823434355856991,
+                -0.01535573142145657,
+                0.16481889023438573,
+                0.10235760295176571
+              ]
+            ],
+            "index": 0,
+            "final_state": "GRIP_HOLD",
+            "settle_since": null,
+            "started": 1372738.828,
+            "strict_endpoint_mm": null,
+            "strict_horizontal_z_mm": null,
+            "measured_stable_since": null,
+            "measured_stable_raw": null,
+            "waypoint_start_raw": {
+              "shoulder_pan": 2119,
+              "shoulder_lift": 1969,
+              "elbow_flex": 2688,
+              "wrist_flex": 2037,
+              "wrist_roll": 2155
+            },
+            "waypoint_start_goals": {
+              "shoulder_pan": 2123,
+              "shoulder_lift": 1975,
+              "elbow_flex": 2624,
+              "wrist_flex": 2017,
+              "wrist_roll": 2155
+            },
+            "timeout_s": 40.0
+          }
+        },
+        "calibration_raw": {
+          "shoulder_pan": {
+            "min": 820,
+            "max": 3445
+          },
+          "shoulder_lift": {
+            "min": 792,
+            "max": 3206
+          },
+          "elbow_flex": {
+            "min": 904,
+            "max": 3102
+          },
+          "wrist_flex": {
+            "min": 919,
+            "max": 3204
+          },
+          "wrist_roll": {
+            "min": 0,
+            "max": 4095
+          },
+          "gripper": {
+            "min": 2043,
+            "max": 3506
+          }
+        },
+        "measurement": "Encoder feedback; FK/IK are model estimates, not external metrology"
+      }
+    },
+    {
+      "utc": "2026-11-29T19:36:16.028337+00:00",
+      "mono": 1372738.953,
+      "kind": "process_exit",
+      "data": {
+        "state": "HOLDING_UNKNOWN",
+        "torque_zero_sent": false,
+        "note": "If the process/communications fail while enabled, physically support the arm; do not assume release."
+      }
+    }
+  ]
+}
