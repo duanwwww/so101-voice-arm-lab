@@ -480,7 +480,10 @@ class HoldSession:
         self.controller = controller
         self.active = {'kind': 'body', 'points': [p.tolist() for p in command_points],
                        'physical_points': [p.tolist() for p in physical_points], 'index': 0,
-                       'final_state': final_state, 'settle_since': None, 'started': self.clock()}
+                       'final_state': final_state, 'settle_since': None, 'started': self.clock(),
+                       # Ten 5 mm waypoints can legitimately need more than the
+                       # old fixed 40 s under payload and static friction.
+                       'timeout_s': max(40.0, 7.0 * len(command_points))}
         self.pause_hold_used = False
         self.controller.goal = command_points[0].copy()
         self.state = 'BODY_MOVING'
@@ -802,7 +805,7 @@ class HoldSession:
                     else:
                         self.controller.goal = np.array(action['points'][action['index']])
                         action['settle_since'] = None
-                if self.active and now - action['started'] > 40:
+                if self.active and now - action['started'] > action['timeout_s']:
                     self.pause_body('Body task timeout')
         except TrackingError as exc:
             if not self.fault:

@@ -16,8 +16,9 @@
 | 蓝块静态定位 | 固定相机、网格纸、20 帧蓝块中心与独立网格检查 | 中心标准差 `(0.110,0.090)` px；峰峰上界约 0.85 mm；网格最大约 2.67 mm |
 | 真机粗悬停 | 固定相机定位、TOP 参考点、课程 IK、编码器 FK | XY 残差 3.13 mm，高度差 28.03 mm；支持粗悬停，未验证抓取 |
 | 闭环抓取策略 | fake 视觉与运动适配器；检查状态转移、重试和完成证据 | 7/7 单元测试通过；没有访问真机，不能代替实机成功率 |
-| 真机执行桥单元测试 | fake 六轴总线；课程 `ArmModel/RealController`；检查写入白名单、接管、移动、夹持、状态恢复和释放 | 19/19 通过；与下方真实 COM11 回合分开报告 |
+| 真机执行桥单元测试 | fake 六轴总线；课程 `ArmModel/RealController`；检查写入白名单、接管、移动、动态超时、夹持、状态恢复和释放 | 20/20 通过；与下方真实 COM11 回合分开报告 |
 | 受监督真机抓放 | 单个约 25 mm 蓝块；双相机、编码器 FK 与最终状态共同验收 | 1/1 回合完成抓取、抬升、后移、下降和释放；不能作为自动成功率 |
+| DeepSeek+固定代码真机任务 | 文字任务、模型 1 次高层 JSON、双相机和编码器门控、本地确定性状态机 | 1 个任务最终完成；经历 2 次明确保持、代码修正和固定恢复重启，不计为一键自动成功率 |
 
 不同实验的分母、输入和成功条件不同，不能相乘得到系统总体准确率。
 
@@ -144,7 +145,7 @@ uv run --frozen python -m unittest tests.test_closed_loop_pick -v
 
 这组测试验证的是控制语义和失败边界，不是真机精度。下一步必须用录制画面补充视觉适配器测试，再用真机测量 XY 对中、下降高度和离桌高度。
 
-本次提交前还运行了完整离线回归，420/420 通过。涉及课程 `control.py` 的用例在当前课程电脑上使用相邻目录并以 fake 总线执行；公开克隆缺少课程文件时会跳过，不能把 420 当作跨机器固定分母。
+本次提交前还运行了完整离线回归，436/436 通过。涉及课程 `control.py` 的用例在当前课程电脑上使用相邻目录并以 fake 总线执行；公开克隆缺少课程文件时会跳过，不能把 436 当作跨机器固定分母。
 
 夹爪/试抬桥接器的离线复现：
 
@@ -152,7 +153,7 @@ uv run --frozen python -m unittest tests.test_closed_loop_pick -v
 uv run --frozen python -m unittest tests.test_hold_session_local tests.test_hold_session_v2_local -v
 ```
 
-桥接器继续使用课程 `RealController`，不另写舵机底层闭环。当前 19/19 个相关 fake 总线测试覆盖同一请求 ID 不重复运动、只读接管、静差补偿、约 5 mm 路点、下降净空标志、渐进闭爪、瞬时夹爪状态恢复、软错误保持和故障锁存。单次相对请求的上限现为 50 mm，内部仍通过 IK 路点和关节限速执行；它没有验证真实夹持力、碰撞或跨布局坐标精度。
+桥接器继续使用课程 `RealController`，不另写舵机底层闭环。当前 20/20 个相关 fake 总线测试覆盖同一请求 ID 不重复运动、只读接管、静差补偿、约 5 mm 路点、按路点数分配超时、下降净空标志、渐进闭爪、瞬时夹爪状态恢复、软错误保持和故障锁存。单次相对请求的上限现为 50 mm，内部仍通过 IK 路点和关节限速执行；它没有验证真实夹持力、碰撞或跨布局坐标精度。
 
 ## 8. 复现命令
 
@@ -222,3 +223,62 @@ cd D:\Learning\HW\Myron\LeRobot\so101_lab_new
 4. 腕部相机适合确认木块是否在夹口内，固定相机适合确认离桌、路径和最终落桌；二者不能互相替代。
 5. 静差补偿改善了大幅回收，但垂直小动作仍有明显残差。下一版应采用“前馈—等待稳定—有限次残差校正”，而不是逐采样追赶。
 6. 这次只有一个物块、一个起点和一次成功回合。后续至少要重复 10 回合，并改变木块位置与朝向，分别统计抓取、搬运和放置成功率。
+
+## 10. 2026-11-30 DeepSeek+固定代码真机任务
+
+### 10.1 任务和边界
+
+输入为文字“抓取当前夹口中的蓝色木块，沿固定底座 `+X` 移动 50 mm，然后放回桌面”。蓝块开始时已经位于张开的夹口中，因此本实验验证高层规划、确定性执行和反馈恢复，不验证任意桌面位置的自动接近，也没有经过 SenseVoice。
+
+`prepare` 只调用 1 次上海交大 `deepseek-reasoner`。发送内容为文字、唯一允许的任务配方和数值相机摘要，不含音频或图片。模型原样返回：
+
+```json
+{"operation":"pick_transfer_place","object":"blue","delta_mm":{"x":50,"y":0},"place":"table"}
+```
+
+本地代码要求 JSON 与白名单完全一致。模型不输出关节角、raw 刻度、下降量或重试；`execute` 和 `resume` 不再调用模型。
+
+### 10.2 实际经过
+
+| 阶段 | 结果 |
+| --- | --- |
+| 预检与夹持 | 双相机三帧稳定；只读接管六轴现有保持；闭爪目标 `2238`，实际 `2252`，14 raw 接触滞后；腕视中心距参考 1 px |
+| 首次抬升 | 编码器 FK 实际增量 `(1.020,-0.007,5.164)` mm，夹爪目标未改变 |
+| 首次 `+X 50 mm` | 旧的 40 s 总超时在第 8/10 个约 5 mm 路点触发 `PAUSED_HOLD`；无故障、无松爪、无重发；相对抬升点 X 已前进约 19.22 mm |
+| 第一次固定恢复 | 从实时 FK 补高两次；X 剩余 36.88 mm，因不必要的 35 mm 本地恢复门槛而在水平运动前再次保持 |
+| 第二次固定恢复 | 补高请求 `+3 mm`，随后发送两个由实时 FK 计算的 X 残差 `+36.704 mm`、`+14.889 mm`；水平接受误差 2.581 mm |
+| 放置与退离 | 到达比预抓取基线高 0.901 mm 的高度代理，固定相机三帧稳定后开爪至 `2328`；空爪请求 `+5 mm` 退离 |
+| 最终验收 | `OPEN_HOLD`；六轴 `Status=0`、`Torque_Enable=1`、电压均 4.8 V、`fault=null`；固定相机三帧 spread=0，蓝块留在纸面 |
+
+释放前 FK 为 `(252.069,0.489,-14.678)` mm；相对预抓取基线的位移约为 `(+48.439,+0.914,+0.901)` mm。退离后 FK 为 `(253.683,0.502,-12.727)` mm，相对基线为 `(+50.053,+0.928,+2.852)` mm。这里的 FK 是编码器与课程模型计算值，不是外部测量。
+
+本任务最终完成，但不是一次不间断运行：两次确定性软件门槛都先保持负载，随后修改代码并重新启动固定恢复程序。运行期间没有人工逐步运动指令。该结果记作“1 个任务完成”，不能写作 1/1 全自动成功率。
+
+### 10.3 复现入口
+
+```powershell
+cd D:\Learning\HW\Myron\LeRobot\voice_arm_lab
+uv run --frozen --env-file .env python -m scripts.run_real_transfer_once prepare `
+  --out outputs\hardware\<date>\<run-id>
+uv run --frozen python -m scripts.run_real_transfer_once execute `
+  --prepared outputs\hardware\<date>\<run-id>\prepared-plan.json
+```
+
+正常回合不需要 `resume`。只有日志明确写入 `PAUSED_HOLD`、通信结果已知、六轴仍健康保持且腕部相机继续确认木块时，才允许从实时 FK 计算剩余量：
+
+```powershell
+uv run --frozen python -m scripts.run_real_transfer_once resume `
+  --execution outputs\hardware\<date>\<run-id>\execution.json `
+  --run-label resume-02
+```
+
+本轮针对任务校验、视觉门、真实回执超时、残差边界和执行桥运行的三个本地测试套件共 26/26 通过：
+
+```powershell
+uv run --frozen python -m unittest `
+  tests.test_real_transfer_once `
+  tests.test_hold_session_local `
+  tests.test_hold_session_v2_local -q
+```
+
+结构化摘要见[DeepSeek 固定任务 JSON](../outputs/hardware/20261130/deepseek-fixed-transfer-summary.json)。证据图分别为[搬运时腕视](../outputs/hardware/20261130/deepseek-fixed-transfer-gripped-wrist.jpg)、[释放前固定视图](../outputs/hardware/20261130/deepseek-fixed-transfer-support-fixed.jpg)和[释放退离后固定视图](../outputs/hardware/20261130/deepseek-fixed-transfer-released-fixed.jpg)。

@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "date": "2026-11-30",
+  "task": "抓取夹口中的单个蓝色木块，沿固定底座 +X 移动 50 mm，再放回桌面",
+  "scope": {
+    "input": "文字口令；本回合未经过语音识别",
+    "planner": "上海交大致远一号 deepseek-reasoner",
+    "planner_calls": 1,
+    "planner_output": {
+      "operation": "pick_transfer_place",
+      "object": "blue",
+      "delta_mm": {
+        "x": 50,
+        "y": 0
+      },
+      "place": "table"
+    },
+    "planner_data_scope": "只发送文字口令、允许的任务配方和数值化相机摘要；未发送音频或图像",
+    "executor": "本地确定性状态机 + 课程 ArmModel/RealController + real_task_bridge.py",
+    "manual_step_commands_during_runs": 0
+  },
+  "result": {
+    "completed": true,
+    "single_uninterrupted_run": false,
+    "final_state": "OPEN_HOLD",
+    "fault": null,
+    "all_six_status_zero": true,
+    "all_six_torque_enabled": true,
+    "final_voltage_v": 4.8,
+    "object_left_on_table_by_fixed_camera": true
+  },
+  "recorded_fk_mm": {
+    "pre_grasp_baseline": [203.63016258208404, -0.4258945516988419, -15.578885660872386],
+    "first_lift_delta": [1.0200802621581602, -0.006521454956091244, 5.164484328342962],
+    "planned_transport_target": [254.6502428442422, -0.4324160066549331, -10.414401332529424],
+    "after_horizontal_recovery": [252.06907761513375, 0.4885934589886835, -14.677938615831874],
+    "after_release_and_retreat": [253.6829885112219, 0.5022135031325274, -12.727281868866584],
+    "final_x_error_to_transport_target": -0.9672543330203014,
+    "horizontal_recovery_acceptance_error": 2.58116522910845
+  },
+  "gripper_raw": {
+    "open_goal": 2328,
+    "contact_goal": 2238,
+    "contact_actual": 2252,
+    "contact_lag": 14
+  },
+  "execution_history": [
+    {
+      "phase": "initial deterministic execution",
+      "outcome": "stopped in PAUSED_HOLD during the +50 mm transfer",
+      "cause": "the old fixed 40 s body timeout fired after waypoint 8 of 10",
+      "response": "kept torque and gripper goal; did not resend the unknown remainder and did not open"
+    },
+    {
+      "phase": "first fixed recovery",
+      "outcome": "restored height, then stopped before horizontal movement",
+      "cause": "vertical IK coupling left 36.88 mm X remaining, just outside the unnecessary 35 mm local guard",
+      "response": "kept torque and gripper goal; widened only this local guard to 40 mm"
+    },
+    {
+      "phase": "second fixed recovery",
+      "outcome": "success",
+      "details": "one +3 mm height request, then measured X residual requests of 36.70 mm and 14.89 mm; accepted at 2.58 mm remaining, returned within 0.90 mm of the recorded table-height proxy, opened, and retreated"
+    }
+  ],
+  "camera_evidence": {
+    "gripped_wrist": "deepseek-fixed-transfer-gripped-wrist.jpg",
+    "support_fixed": "deepseek-fixed-transfer-support-fixed.jpg",
+    "released_fixed": "deepseek-fixed-transfer-released-fixed.jpg",
+    "released_center_shift_px": 7.0710678118654755,
+    "released_area_ratio": 0.9047619047619048
+  },
+  "limitations": [
+    "This is one completed task, not a success-rate estimate.",
+    "It began from a reviewed layout with the blue block already between the open jaws; it did not solve general camera-to-base target acquisition.",
+    "The command was text, so this run does not validate SenseVoice-to-real-arm integration.",
+    "Encoder FK is a model estimate, not independent external metrology.",
+    "The completed task required two bounded relaunches after deterministic software guards; it was not one uninterrupted one-click run."
+  ]
+}

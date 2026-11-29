@@ -5,7 +5,7 @@ from pathlib import Path
 
 from scripts.release_so101 import ReleaseOnlyGuard, release
 from scripts.so101_readonly import ReadOnlyViolation
-from test_so101_readonly import FakePort, frame
+from tests.test_so101_readonly import FakePort, frame
 
 
 class ReleaseTests(unittest.TestCase):

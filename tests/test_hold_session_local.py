@@ -204,6 +204,12 @@ class HoldingTests(unittest.TestCase):
         points = self.session.plan_relative(10, 0, 0)
         self.assertEqual(len(points), 2)
 
+    def test_body_timeout_scales_for_long_validated_paths(self):
+        self.engage()
+        point = self.session.q_from_raw(self.bus.raw)
+        self.session.start_body([point.copy() for _ in range(10)], 'ENGAGED_HOLD')
+        self.assertEqual(self.session.active['timeout_s'], 70.0)
+
     def test_packet_guard_blocks_config_and_unstaged_goal(self):
         for packet in [frame(3, [33, 0]), frame(3, [55, 0]), frame(3, [42, 0, 8]),
                        frame(3, [40, 0]), frame(1)+frame(1)]:
