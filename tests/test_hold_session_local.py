@@ -128,12 +128,12 @@ class HoldingTests(unittest.TestCase):
     def test_soft_body_error_holds_only_once_without_touching_gripper(self):
         self.engage()
         grip_goal = self.session.grip_goal
-        self.bus.raw['shoulder_pan'] += 24
+        self.bus.raw['shoulder_pan'] += 100
         self.clock.advance(.5)
         self.session.tick()
         self.assertEqual(self.session.state, 'PAUSED_HOLD')
         count = len(self.bus.port_handler.sent)
-        self.bus.raw['shoulder_pan'] += 24
+        self.bus.raw['shoulder_pan'] += 100
         self.clock.advance(.5)
         self.session.tick()
         self.assertEqual(self.session.state, 'FAULT_READONLY')
@@ -184,7 +184,7 @@ class HoldingTests(unittest.TestCase):
             self.command('move_relative', dx_mm=0, dy_mm=0, dz_mm=-2,
                          path_reviewed=True)
         with self.assertRaises(hold.SessionError):
-            self.command('move_relative', dx_mm=0, dy_mm=0, dz_mm=-5,
+            self.command('move_relative', dx_mm=0, dy_mm=0, dz_mm=-51,
                          path_reviewed=True, visual_clearance_verified=True)
         self.command('move_relative', dx_mm=0, dy_mm=0, dz_mm=-2,
                      path_reviewed=True, visual_clearance_verified=True)
@@ -198,6 +198,11 @@ class HoldingTests(unittest.TestCase):
         self.assertAlmostEqual((end[2] - start[2]) * 1000, -2, delta=.35)
         self.assertEqual(self.session.grip_goal, gripper)
         self.assertEqual(self.bus.goals['gripper'], gripper)
+
+    def test_relative_path_uses_roughly_five_mm_waypoints(self):
+        self.engage()
+        points = self.session.plan_relative(10, 0, 0)
+        self.assertEqual(len(points), 2)
 
     def test_packet_guard_blocks_config_and_unstaged_goal(self):
         for packet in [frame(3, [33, 0]), frame(3, [55, 0]), frame(3, [42, 0, 8]),

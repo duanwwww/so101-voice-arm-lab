@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "local_date": "2026-11-30",
+  "task": "supervised blue-block pick, lift, retract, lower, and release",
+  "result": "success_single_trial",
+  "scope": {
+    "robot": "SO-101 follower",
+    "port": "COM11",
+    "calibration_id": "voice_arm_so101_20261129_b",
+    "object": "approximately 25 mm blue block",
+    "layout": "fixed base, fixed overhead camera, wrist camera, approximately 50 mm grid paper",
+    "supervision": "operator confirmed alignment, capture, path clearance, and final placement",
+    "not_claimed": [
+      "unattended autonomous pick-and-place",
+      "voice-to-real-robot end-to-end completion",
+      "repeatability or success rate",
+      "collision sensing"
+    ]
+  },
+  "trajectory": [
+    {
+      "stage": "grip",
+      "command": "increase close budget from 72 to 90 raw ticks",
+      "goal_raw_before": 2256,
+      "goal_raw_after": 2240,
+      "actual_raw_settled": 2252,
+      "contact_lag_raw": 13,
+      "completion": "GRIP_HOLD plus wrist/fixed-camera and operator confirmation"
+    },
+    {
+      "stage": "lift",
+      "requested_delta_mm": [0.0, 0.0, 8.0],
+      "encoder_fk_delta_mm": [3.24, -0.30, 4.40],
+      "final_waypoint_fk_error_mm": 5.18,
+      "gripper_goal_raw": 2240
+    },
+    {
+      "stage": "retract",
+      "requested_delta_mm": [-50.0, 0.0, 0.0],
+      "execution": "one high-level request, ten continuous approximately 5 mm IK waypoints",
+      "encoder_fk_delta_mm": [-48.53, -0.61, 0.60],
+      "encoder_fk_distance_mm": 48.54,
+      "final_waypoint_fk_error_mm": 1.72,
+      "gripper_goal_raw": 2240
+    },
+    {
+      "stage": "lower_1",
+      "requested_delta_mm": [0.0, 0.0, -5.0],
+      "encoder_fk_delta_mm": [0.27, 0.03, -1.10],
+      "final_waypoint_fk_error_mm": 3.97,
+      "verification": "fixed and wrist camera review before the next step"
+    },
+    {
+      "stage": "lower_2",
+      "requested_delta_mm": [0.0, 0.0, -3.0],
+      "encoder_fk_delta_mm": [1.43, 0.01, -2.04],
+      "final_waypoint_fk_error_mm": 1.78,
+      "combined_encoder_fk_z_mm": -2.94
+    },
+    {
+      "stage": "release",
+      "gripper_goal_raw_before": 2240,
+      "gripper_goal_raw_after": 2328,
+      "gripper_actual_raw_after": 2325,
+      "final_state": "OPEN_HOLD",
+      "fault": null,
+      "completion": "block remained on grid paper in both camera evidence and operator confirmed success"
+    }
+  ],
+  "final_readback": {
+    "body_actual_raw": {
+      "shoulder_pan": 2129,
+      "shoulder_lift": 1734,
+      "elbow_flex": 2836,
+      "wrist_flex": 2224,
+      "wrist_roll": 2155
+    },
+    "body_goal_raw": {
+      "shoulder_pan": 2126,
+      "shoulder_lift": 1735,
+      "elbow_flex": 2821,
+      "wrist_flex": 2209,
+      "wrist_roll": 2154
+    },
+    "gripper_actual_raw": 2325,
+    "gripper_goal_raw": 2328,
+    "status_all_zero": true,
+    "torque_enable_all_one": true,
+    "final_voltage_raw": {
+      "shoulder_pan": 49,
+      "shoulder_lift": 49,
+      "elbow_flex": 49,
+      "wrist_flex": 49,
+      "wrist_roll": 49,
+      "gripper": 48
+    },
+    "latched_fault": null
+  },
+  "electrical_note": "One transient gripper status was accepted only after two new all-clear samples with recovered voltage. A persistent or repeated fault would still stop motion.",
+  "evidence": {
+    "raw_logs_local": [
+      "return-grip-session-15.json",
+      "retract-50mm-session-17.json"
+    ],
+    "gripped": [
+      "lifted-gripped-wrist.jpg",
+      "lifted-gripped-fixed.jpg"
+    ],
+    "after_retract": [
+      "retract50-wrist.jpg",
+      "retract50-fixed.jpg"
+    ],
+    "before_release": [
+      "place-contact-wrist.jpg",
+      "place-contact-fixed.jpg"
+    ],
+    "after_release": [
+      "success-place-open-wrist.jpg",
+      "success-place-open-fixed.jpg"
+    ]
+  },
+  "lessons": [
+    "Keep requested displacement separate from encoder-FK measured displacement.",
+    "Approximately 1 mm stop-and-settle waypoints were unreliable under static friction; approximately 5 mm waypoints were more effective while joint writes remained slew-limited.",
+    "A large Cartesian action can remain one idempotent high-level request while executing multiple checked IK waypoints internally.",
+    "Keep the gripper goal unchanged during transport; do not tighten merely to correct object tilt.",
+    "Use the wrist camera for object-in-jaw evidence and the fixed camera for clearance and final placement.",
+    "Release only after bounded descent and visual support evidence; encoder FK alone is not external height metrology."
+  ]
+}

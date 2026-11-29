@@ -1,13 +1,14 @@
-"""Supervised SO-101 close-and-lift bridge using the course controller.
+"""Supervised SO-101 manipulation bridge using the course controller.
 
 Run with the course Python. JSON-lines requests: observe, engage_hold,
 adopt_hold(expected_goals=<six raw goals>,open_raw=<previous opening>),
-close_gripper, lift(mm), return_start, open_gripper(supported_object=true),
-support_release(supported=true), exit. Every motion returns accepted; observe
-reports measured completion. EOF/error closes communication without Torque=0.
-This session has no collision sensor; the operator must supervise the scene.
-It is the motion-side adapter for the first measured close/lift experiment, not
-an autonomous pick-and-place executable.
+move_relative, close_gripper, lift(mm), return_start,
+open_gripper(supported_object=true), support_release(supported=true), exit.
+Relative requests are limited to 50 mm and use approximately 5 mm IK waypoints;
+the course controller still slew-limits every joint write. Every motion first
+returns accepted; observe reports measured completion. EOF/error closes
+communication without Torque=0. This session has no collision sensor and is
+not an autonomous pick-and-place executable.
 """
 from __future__ import annotations
 
@@ -109,7 +110,9 @@ def calibration_dict(calibration):
 
 
 class HoldSession:
-    def __init__(self, robot, model, log_path, clock=time.monotonic):
+    def __init__(self, robot, model, log_path, clock=time.monotonic,
+                 arm_only_ignore_gripper_status=False,
+                 recover_transient_gripper_status=False):
         self.robot, self.bus, self.arm = robot, robot.bus, model
         self.clock = clock
         self.cal = robot.calibration
@@ -132,6 +135,10 @@ class HoldSession:
         self.grasp_start_q = None
         self.body_history = []
         self.body_budget_deg = 30.0
+        # This arm has a measured load-dependent static hold gap of about 5°.
+        # New goals remain slew-limited; the wider feedback bound prevents that
+        # known elastic gap from being mistaken for a new runaway command.
+        self.body_tracking_limit_deg = 8.0
         self.open_raw = None
         self.grip_goal = None
         self.grip_evidence = False
@@ -141,6 +148,10 @@ class HoldSession:
         self.last_poll = -math.inf
         self.last_step = self.clock()
         self.last_gripper_write = -math.inf
+        self.arm_only_ignore_gripper_status = bool(arm_only_ignore_gripper_status)
+        self.isolated_gripper_status_count = 0
+        self.recover_transient_gripper_status = bool(recover_transient_gripper_status)
+        self.recovered_gripper_status_count = 0
         self.log_path = Path(log_path)
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
         self.stream = self.log_path.open('x+', encoding='utf-8')
@@ -191,10 +202,42 @@ class HoldSession:
             status = self.bus.sync_read('Status', normalize=False)
             if set(status) != set(JOINTS):
                 raise SessionError('Incomplete six-axis Status feedback')
+            initial_status = dict(status)
+            body_status = {name: status[name] for name in BODY}
+            gripper_only = status['gripper'] == 1 and not any(body_status.values())
+            recovery_samples = []
+            if (gripper_only and self.recover_transient_gripper_status and
+                    not self.arm_only_ignore_gripper_status):
+                # A single voltage-bit event may clear immediately on this arm.
+                # Never write through it: require two new all-clear samples with
+                # healthy voltage before the current read is allowed to proceed.
+                recovered = True
+                for _ in range(2):
+                    time.sleep(.05)
+                    check_status = self.bus.sync_read('Status', normalize=False)
+                    check_voltage = self.bus.sync_read('Present_Voltage', normalize=False)
+                    recovery_samples.append({'status': dict(check_status),
+                                             'voltage_raw': dict(check_voltage)})
+                    if (set(check_status) != set(JOINTS) or set(check_voltage) != set(JOINTS) or
+                            any(check_status.values()) or check_voltage['gripper'] < 45):
+                        recovered = False
+                        break
+                if recovered:
+                    status = recovery_samples[-1]['status']
+                    self.recovered_gripper_status_count += 1
             core = {'status': dict(status), 'sampled_mono': self.clock(),
                     'sampling_note': 'Sequential register samples, not simultaneous physical metrology'}
+            if recovery_samples:
+                core['initial_status'] = initial_status
+                core['gripper_status_recovery_samples'] = recovery_samples
             self.actual = core
-            if any(status.values()):
+            body_status = {name: status[name] for name in BODY}
+            gripper_only = bool(status['gripper']) and not any(body_status.values())
+            if gripper_only and self.arm_only_ignore_gripper_status:
+                self.isolated_gripper_status_count += 1
+                core['gripper_status_isolated'] = True
+                core['gripper_status_isolated_count'] = self.isolated_gripper_status_count
+            elif any(status.values()):
                 self.hard_fault(f'Nonzero raw Status: {status}')
             for register, key in [('Present_Position', 'raw'), ('Goal_Position', 'goal_raw'),
                                   ('Torque_Enable', 'torque'),
@@ -260,7 +303,11 @@ class HoldSession:
                 if reason == 'body_move' and abs(value - self.goals[name]) > math.ceil(2 * TICKS_PER_DEG * min(dt, .05)) + 1:
                     raise SessionError('Body command exceeds 2 degree/s slew allowance')
             if name == 'gripper' and reason != 'engage_seed':
-                if not max(2187, cal.range_min) <= value <= self.open_raw:
+                if reason == 'gripper_open':
+                    in_range = cal.range_min <= value <= self.open_raw and value >= self.grip_goal
+                else:
+                    in_range = max(2187, cal.range_min) <= value <= self.open_raw
+                if not in_range:
                     raise SessionError('Gripper goal outside this station/session range')
                 if abs(value - self.grip_goal) > 8 or self.clock() - self.last_gripper_write < .149:
                     raise SessionError('Gripper step/rate exceeds 8 raw per 150ms')
@@ -361,15 +408,20 @@ class HoldSession:
             raise SessionError('Relative XYZ needs three finite millimetre values')
         delta_mm = np.asarray(values, dtype=float)
         distance = float(np.linalg.norm(delta_mm))
-        if not 0 < distance <= 4.0:
-            raise SessionError('Each relative Cartesian step must be within (0,4] mm')
+        if not 0 < distance <= 50.0:
+            raise SessionError('Each relative Cartesian step must be within (0,50] mm')
         seed = self.validate_pose(self.actual['raw'])
         start_xyz = self.arm.fk(seed)
         reference_rotation = self.orientation(seed)
         session_rotation = self.orientation(self.body_start_q)
         points, evidence = [], []
-        for index in range(1, math.ceil(distance) + 1):
-            alpha = min(1.0, index / math.ceil(distance))
+        # Real SO-101 joints showed a sizeable static-friction deadband: 1 mm
+        # stop-and-settle targets are less repeatable than coarser motion.  Keep
+        # the Cartesian path continuous but expose goals at roughly 5 mm
+        # intervals, while the joint controller still slew-limits every write.
+        waypoint_count = max(1, math.ceil(distance / 5.0))
+        for index in range(1, waypoint_count + 1):
+            alpha = min(1.0, index / waypoint_count)
             xyz = start_xyz + alpha * delta_mm / 1000
             q, error, ok = self.arm.ik(xyz, seed)
             q[5] = seed[5]
@@ -381,7 +433,7 @@ class HoldSession:
                 (np.trace(reference_rotation.T @ rotation) - 1) / 2, -1, 1))))
             session_angle = math.degrees(math.acos(float(np.clip(
                 (np.trace(session_rotation.T @ rotation) - 1) / 2, -1, 1))))
-            if np.max(body_delta) > self.body_budget_deg or angle > 5 or session_angle > 10:
+            if np.max(body_delta) > self.body_budget_deg or angle > 10 or session_angle > 10:
                 raise SessionError('Relative waypoint exceeds session joint/orientation budget')
             points.append(q.copy())
             evidence.append({'fraction': alpha, 'residual_m': error,
@@ -394,15 +446,43 @@ class HoldSession:
                                                 'collision_sensor': False})
         return points
 
-    def start_body(self, points, final_state):
+    def start_body(self, points, final_state, static_bias_raw=None):
         q = self.q_from_raw(self.actual['raw'])
-        controller = RealController(self.arm, q, speed=2, max_speed=2, tracking_limit=2,
-                                    stall_error=.5, timeout=1.5)
+        # The servo may be elastically offset from its existing hold goal.
+        # Slew from the goal that is already on the device, otherwise that old
+        # tracking gap would be misclassified as a newly commanded jump.
+        command_raw = dict(self.actual['raw'])
+        command_raw.update({name: self.goals[name] for name in BODY})
+        command_q = self.q_from_raw(command_raw)
+        controller = RealController(self.arm, q, speed=2, max_speed=2, tracking_limit=8,
+                                    stall_error=6, timeout=3.0)
+        controller.command[:5] = command_q[:5]
+        physical_points = [np.asarray(point, dtype=float).copy() for point in points]
+        command_points = [point.copy() for point in physical_points]
+        if static_bias_raw is not None:
+            if set(static_bias_raw) != set(BODY):
+                raise SessionError('Static compensation requires all five body biases')
+            if any(abs(static_bias_raw[name]) > self.body_tracking_limit_deg * TICKS_PER_DEG
+                   for name in BODY):
+                raise SessionError('Static compensation exceeds the measured tracking bound')
+            bias_rad = np.array([math.radians(static_bias_raw[name] / TICKS_PER_DEG)
+                                 for name in BODY])
+            for point in command_points:
+                point[:5] -= bias_rad
+                raw = self.raw_from_q(point)
+                if any(not self.cal[name].range_min <= raw[name] <= self.cal[name].range_max
+                       for name in BODY):
+                    raise SessionError('Compensated body command leaves calibration')
+            self.record('static_tracking_compensation', {
+                'bias_raw_actual_minus_goal': dict(static_bias_raw),
+                'bias_deg': {name: static_bias_raw[name] / TICKS_PER_DEG for name in BODY},
+                'method': 'command target = desired physical joint target - measured static bias'})
         self.controller = controller
-        self.active = {'kind': 'body', 'points': [p.tolist() for p in points], 'index': 0,
+        self.active = {'kind': 'body', 'points': [p.tolist() for p in command_points],
+                       'physical_points': [p.tolist() for p in physical_points], 'index': 0,
                        'final_state': final_state, 'settle_since': None, 'started': self.clock()}
         self.pause_hold_used = False
-        self.controller.goal = np.array(points[0])
+        self.controller.goal = command_points[0].copy()
         self.state = 'BODY_MOVING'
         self.last_step = self.clock()
 
@@ -537,8 +617,10 @@ class HoldSession:
                 self.torque(1)
                 self.state = 'ENGAGED_HOLD'
             elif op == 'close_gripper':
-                if not self.armed or self.active or self.state != 'ENGAGED_HOLD':
-                    raise SessionError('Gripper closing requires idle ENGAGED_HOLD')
+                if self.arm_only_ignore_gripper_status:
+                    raise SessionError('Arm-only isolation mode never writes gripper goals')
+                if not self.armed or self.active or self.state not in ('ENGAGED_HOLD', 'OPEN_HOLD'):
+                    raise SessionError('Gripper closing requires an idle open/engaged hold')
                 maximum = request.get('max_raw', 600)
                 if isinstance(maximum, bool) or not isinstance(maximum, int) or not 0 < maximum <= 600:
                     raise SessionError('max_raw must be an integer in 1..600')
@@ -548,7 +630,8 @@ class HoldSession:
                 self.adoption_observe_only = False
                 self.state = 'CLOSING'
             elif op == 'move_relative':
-                if not self.armed or self.active or self.state not in ('ENGAGED_HOLD', 'GRIP_HOLD', 'LIFTED_HOLD'):
+                if not self.armed or self.active or self.state not in ('ENGAGED_HOLD', 'OPEN_HOLD',
+                                                                       'GRIP_HOLD', 'LIFTED_HOLD'):
                     raise SessionError('Relative movement requires an idle known holding state')
                 if request.get('path_reviewed') is not True:
                     raise SessionError('Relative movement requires path_reviewed=true')
@@ -559,7 +642,45 @@ class HoldSession:
                     raise SessionError('Downward movement requires visual_clearance_verified=true')
                 points = self.plan_relative(request.get('dx_mm', 0.0),
                                             request.get('dy_mm', 0.0), dz)
-                self.start_body(points, self.state)
+                # Adoption is read-only until the first explicit body command.
+                # From this point the bridge owns only the five arm goals; the
+                # gripper goal remains exactly the already-held value.
+                self.adoption_observe_only = False
+                bias = None
+                if request.get('compensate_static_error') is True:
+                    bias = {name: int(self.actual['raw'][name] - self.goals[name])
+                            for name in BODY}
+                self.start_body(points, self.state, static_bias_raw=bias)
+            elif op == 'recover_known_body_hold':
+                if not self.armed or self.active or self.state != 'ENGAGED_HOLD':
+                    raise SessionError('Known-hold recovery requires idle ENGAGED_HOLD')
+                if request.get('path_reviewed') is not True or request.get('known_safe_reference') is not True:
+                    raise SessionError('Known-hold recovery requires reviewed prior-pose evidence')
+                target = request.get('target_goals')
+                if (not isinstance(target, dict) or set(target) != set(BODY) or
+                        any(isinstance(v, bool) or not isinstance(v, int) for v in target.values())):
+                    raise SessionError('target_goals must contain exactly five integer body goals')
+                if any(not self.cal[name].range_min <= target[name] <= self.cal[name].range_max
+                       for name in BODY):
+                    raise SessionError('Recovery target leaves calibration')
+                if any(abs(target[name] - self.goals[name]) > math.ceil(10 * TICKS_PER_DEG)
+                       for name in BODY):
+                    raise SessionError('Recovery target exceeds 10 degrees from the current held goal')
+                raw = dict(self.actual['raw'])
+                raw.update(target)
+                target_q = self.validate_pose(raw)
+                current_q = self.q_from_raw({**self.actual['raw'],
+                                             **{name: self.goals[name] for name in BODY}})
+                for alpha in np.linspace(0, 1, 21):
+                    q = current_q + alpha * (target_q - current_q)
+                    if np.any(q < self.arm.limits[:, 0]) or np.any(q > self.arm.limits[:, 1]):
+                        raise SessionError('Recovery interpolation leaves model/calibration limits')
+                self.adoption_observe_only = False
+                self.record('known_hold_recovery_validated', {
+                    'target_goals': target, 'samples': 21,
+                    'gripper_goal_unchanged': self.grip_goal,
+                    'physical_path_source': request.get('reference')})
+                self.start_body([target_q], 'ENGAGED_HOLD')
             elif op == 'lift':
                 if not self.armed or self.active or self.state not in ('GRIP_HOLD', 'LIFTED_HOLD') or not self.grip_evidence:
                     raise SessionError('Lift requires settled grip evidence and no active operation')
@@ -573,11 +694,14 @@ class HoldSession:
                 else:
                     self.state = 'RETURNED_HOLD'
             elif op == 'open_gripper':
+                if self.arm_only_ignore_gripper_status:
+                    raise SessionError('Arm-only isolation mode never writes gripper goals')
                 if request.get('supported_object') is not True:
                     raise SessionError('Explicit supported_object=true is required before opening')
                 if not self.armed or self.active:
                     raise SessionError('Opening requires idle holding state')
                 self.active = {'kind': 'opening'}
+                self.adoption_observe_only = False
                 self.state = 'OPENING'
             else:
                 raise SessionError(f'Unknown command {op!r}')
@@ -598,14 +722,15 @@ class HoldSession:
             self.ensure_healthy()
             if self.adoption_observe_only:
                 return  # Handover and its idle monitoring are strictly read-only.
+            action = self.active
             # Monitor the body even when only the gripper is active or idle.
-            if any(abs(self.actual['raw'][n] - self.goals[n]) > 2 * TICKS_PER_DEG for n in BODY):
+            if any(abs(self.actual['raw'][n] - self.goals[n]) >
+                   self.body_tracking_limit_deg * TICKS_PER_DEG for n in BODY):
                 if self.pause_hold_used:
                     self.hard_fault('Continued body drift after the single cancellation hold; no repeated goal resets')
                 else:
-                    self.pause_body('Body following error above 2 degrees')
+                    self.pause_body(f'Body following error above {self.body_tracking_limit_deg:g} degrees')
                 return
-            action = self.active
             if action is None:
                 return
             kind = action['kind']
@@ -660,8 +785,12 @@ class HoldSession:
                 if not ramp_done:
                     action['settle_since'] = None
                 if action['settle_since'] is not None and now - action['settle_since'] >= .3:
+                    physical_goal = np.asarray(action['physical_points'][action['index']])
+                    physical_error_mm = float(np.linalg.norm(
+                        self.arm.fk(q) - self.arm.fk(physical_goal)) * 1000)
                     self.record('waypoint_observed', {'index': action['index'], 'command_ramp_complete': True,
                                                       'encoder_error_deg': {n: (goal[n]-self.actual['raw'][n])/TICKS_PER_DEG for n in BODY},
+                                                      'desired_physical_fk_error_mm': physical_error_mm,
                                                       'physical_completion_verified': False})
                     action['index'] += 1
                     if action['index'] == len(action['points']):
@@ -691,6 +820,10 @@ class HoldSession:
         return {'state': self.state, 'armed': self.armed, 'fault': self.fault,
                 'torque_may_be_enabled': self.torque_may_be_enabled or self.armed,
                 'adoption_observe_only': self.adoption_observe_only,
+                'arm_only_ignore_gripper_status': self.arm_only_ignore_gripper_status,
+                'isolated_gripper_status_count': self.isolated_gripper_status_count,
+                'recover_transient_gripper_status': self.recover_transient_gripper_status,
+                'recovered_gripper_status_count': self.recovered_gripper_status_count,
                 'actual': deepcopy(self.actual), 'goals_raw': dict(self.goals),
                 'gripper_goal_raw': self.grip_goal, 'active': deepcopy(self.active),
                 'fault_snapshot': deepcopy(self.fault_snapshot),
@@ -717,6 +850,12 @@ def main():
     parser.add_argument('--port', required=True)
     parser.add_argument('--id', required=True, dest='robot_id')
     parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--arm-only-ignore-gripper-status', action='store_true',
+                        help='Isolate gripper-only Status while allowing five-axis body moves; '
+                             'all gripper goal commands remain forbidden')
+    parser.add_argument('--recover-transient-gripper-status', action='store_true',
+                        help='Accept only a single gripper voltage-bit event followed by two '
+                             'all-clear samples at >=4.5 V; no write occurs during recovery')
     args = parser.parse_args()
     if importlib.metadata.version('lerobot') != '0.6.1':
         raise SessionError('Audited LeRobot 0.6.1 required')
@@ -724,7 +863,9 @@ def main():
         from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
         robot = SO101Follower(SO101FollowerConfig(port=args.port, id=args.robot_id, use_degrees=True,
                                                 disable_torque_on_disconnect=False, cameras={}))
-        session = HoldSession(robot, ArmModel(), args.out)
+        session = HoldSession(robot, ArmModel(), args.out,
+                              arm_only_ignore_gripper_status=args.arm_only_ignore_gripper_status,
+                              recover_transient_gripper_status=args.recover_transient_gripper_status)
     commands = queue.Queue(maxsize=32)
     def reader():
         for line in sys.stdin:
