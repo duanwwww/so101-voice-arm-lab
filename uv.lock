@@ -165,6 +165,20 @@ wheels = [
 ]
 
 [[package]]
+name = "cv2-enumerate-cameras"
+version = "1.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyobjc-framework-avfoundation", marker = "sys_platform == 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/de/61/65ea4f16f211b6bd90c18384296a6a79e7d5f49f56082ee36a2185a8f5d6/cv2_enumerate_cameras-1.4.0.tar.gz", hash = "sha256:d6f39a236e15cc1bddf00e852a4c6bdfea94d3eebb2d3213848bb5c4036b0689", size = 12315, upload-time = "2026-09-26T14:09:42.754Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/48/2f/5277bcabd62e675b85f00825d8ebc3ceaa23c7fd6362a4dc09f3accc716e/cv2_enumerate_cameras-1.4.0-cp310-abi3-win32.whl", hash = "sha256:9c5cd79dd6e8d2b6450e40bb208d968f50976cf15f276c5e10c9880498e23b25", size = 211333, upload-time = "2026-09-26T14:09:32.664Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/6d/15b6f504b79749a45a53304310c1665044f03d1b79ec2b00598924fc0d99/cv2_enumerate_cameras-1.4.0-cp310-abi3-win_amd64.whl", hash = "sha256:0dcc60c0cc1638bbfb381d0430391d3aabb70324e5eef338d018831207813060", size = 209221, upload-time = "2026-09-26T14:09:34.228Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/99/e7ab30db5eb4f2f87be9f419eda101ba1cdba6192c5cfdc7ef60305866e7/cv2_enumerate_cameras-1.4.0-py3-none-any.whl", hash = "sha256:ef3db06a004ada2e82b62efaac69f37223f1505b64954bf0f838d21f4cf237cc", size = 13334, upload-time = "2026-09-26T14:09:41.693Z" },
+]
+
+[[package]]
 name = "edge-tts"
 version = "7.3.1"
 source = { registry = "https://pypi.org/simple" }
@@ -655,12 +669,97 @@ wheels = [
 ]
 
 [[package]]
+name = "pyobjc-core"
+version = "13.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/5f/b14b6b66a38f628af7a0983728f8d7360f17b68075bcd86631872aa7bb71/pyobjc_core-13.1.tar.gz", hash = "sha256:fd73c9020389c325d2045992134a8d89f8f554b46084c8ff36fe05a54bc9996e", size = 1084546, upload-time = "2026-11-24T20:24:42.003Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/52/f8e991a89c6795045a608dcb04486efb1a0bb5b6ac7440b3d6be9414d746/pyobjc_core-13.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:0882594c79adee620a30dcb9ef370dcc2d40c43d5039aa44432b2d36b5af00ff", size = 770376, upload-time = "2026-11-24T20:13:09.121Z" },
+]
+
+[[package]]
+name = "pyobjc-framework-avfoundation"
+version = "13.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-coreaudio", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-coremedia", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-quartz", marker = "sys_platform == 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/65/86/ec6e443c174f0e11ce5fe60fe43ced8c84af75cb21057dcbd5ff185e16ff/pyobjc_framework_avfoundation-13.1.tar.gz", hash = "sha256:1a6b24d10864da5b80d1a4daccae7152c8de9eb8cb0f09c4ba327ad03a61cfcf", size = 424512, upload-time = "2026-11-24T20:24:53.744Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/82/cb/590a0696a66dd009b3c8ac7098e49959185b523990f60aff2ca4323c142a/pyobjc_framework_avfoundation-13.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:788402cd9b263f119d696466c9776530447c709b4e682eecc64fbbafa6b78874", size = 87602, upload-time = "2026-11-24T20:14:16.394Z" },
+]
+
+[[package]]
+name = "pyobjc-framework-cocoa"
+version = "13.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8d/f9/20f550e334092a7e762fc9a9e8214ea4750b622c08b594c20782910daa31/pyobjc_framework_cocoa-13.1.tar.gz", hash = "sha256:2f373dedbfffc236ed2f6278b45ea5f053940e621a486b2e9f4d23a06b06ba22", size = 3135708, upload-time = "2026-11-24T20:25:04.293Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/4a/87/1d78863d3fbbaba5b3b04dc7316c598c95948eeced8c4acc3bb59e0bd9b0/pyobjc_framework_cocoa-13.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:97c0be3d7142597a7d895fe5e79721e9d2500a472136c017f0cbf27b18d3dda1", size = 391700, upload-time = "2026-11-24T20:15:12.523Z" },
+]
+
+[[package]]
+name = "pyobjc-framework-coreaudio"
+version = "13.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/d1/ca/97fb0bfe7a193ea66a198fe4b84f862dce05b09112fd2f812d566bb32d53/pyobjc_framework_coreaudio-13.1.tar.gz", hash = "sha256:60ed313619f2edcb9d0d5ba2223fd0361a9e8db136578fe3963b02822c118e81", size = 81122, upload-time = "2026-11-24T20:25:09.243Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/23/00/1b03bb1f8bbcf8dac907a3d4d0ab0f989fcc5b4cdd451a98eea21af495a8/pyobjc_framework_coreaudio-13.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:ba7738d35e484d95713e4ade20730a72db8855fe246a84f192d4942643723053", size = 35109, upload-time = "2026-11-24T20:15:37.283Z" },
+]
+
+[[package]]
+name = "pyobjc-framework-coremedia"
+version = "13.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/64/06/03d13bb96dcf1a83b877a9a32989e9056e0fa5ad3fc6c71fd936e6ba8b1a/pyobjc_framework_coremedia-13.1.tar.gz", hash = "sha256:bdfe430324b55c2e99455847261836d9e5086e42156530c0b1bb5009ea83fb08", size = 99957, upload-time = "2026-11-24T20:25:14.622Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8a/1e/f588f7ea9f8d55c82a8335e11ecd592308cf92a9cceb492cda5ec97e28ee/pyobjc_framework_coremedia-13.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:a1030ef92817a6ee8ded1e36db23ad342f0115beb736c6af88c44cf3400117d6", size = 29298, upload-time = "2026-11-24T20:16:11.5Z" },
+]
+
+[[package]]
+name = "pyobjc-framework-quartz"
+version = "13.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyobjc-core", marker = "sys_platform == 'darwin'" },
+    { name = "pyobjc-framework-cocoa", marker = "sys_platform == 'darwin'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/76/07/8593e98a622f08b80b0d7622d1598be25ccdb506fce1bb38f5d46a2e6aec/pyobjc_framework_quartz-13.1.tar.gz", hash = "sha256:08ac31f4193e8f433cadc53d4e3681cc39021c5846de75424a317e51d20885b1", size = 3396157, upload-time = "2026-11-24T20:26:22.141Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a5/14/465bf0460f8f82d36d4dffe0abea6de9f95d0e2088fc6a6cc0345bae2336/pyobjc_framework_quartz-13.1-cp312-cp312-macosx_10_13_universal2.whl", hash = "sha256:c7806ed9f79778b2668c79ce8dc1bc540bfc1de0f77a143eea289dcc078ffb77", size = 212534, upload-time = "2026-11-24T20:21:51.794Z" },
+]
+
+[[package]]
 name = "pyopengl"
 version = "3.1.10"
 source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/6f/16/912b7225d56284859cd9a672827f18be43f8012f8b7b932bc4bd959a298e/pyopengl-3.1.10.tar.gz", hash = "sha256:c4a02d6866b54eb119c8e9b3fb04fa835a95ab802dd96607ab4cdb0012df8335", size = 1915580, upload-time = "2025-08-18T02:33:01.76Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/de/e4/1ba6f44e491c4eece978685230dde56b14d51a0365bc1b774ddaa94d14cd/pyopengl-3.1.10-py3-none-any.whl", hash = "sha256:794a943daced39300879e4e47bd94525280685f42dbb5a998d336cfff151d74f", size = 3194996, upload-time = "2025-08-18T02:32:59.902Z" },
+]
+
+[[package]]
+name = "pyserial"
+version = "3.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1e/7d/ae3f0a63f41e4d2f6cb66a5b57197850f919f59e558159a4dd3a818f5082/pyserial-3.5.tar.gz", hash = "sha256:3c77e014170dfffbd816e6ffc205e9842efb10be9f58ec16d3e8675b4925cddb", size = 159125, upload-time = "2020-11-23T03:59:15.045Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl", hash = "sha256:c4451db6ba391ca6ca299fb3ec7bae67a5c55dde170964c7a14ceefec02f2cf0", size = 90585, upload-time = "2020-11-23T03:59:13.41Z" },
 ]
 
 [[package]]
@@ -713,6 +812,21 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/13/2f/4babed9e2c48441ed8ef826c634a56a37673a1ae1b6bef9116368a55a404/sherpa_onnx-1.12.40-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a9ff68d744f16ca03ccbba598644b2b743fe93df67a3eba6927c42ed76d09565", size = 4277829, upload-time = "2026-04-24T11:21:09.446Z" },
     { url = "https://files.pythonhosted.org/packages/b4/08/a53ba2d778f4591e209a2b6f72296f9353e2c1b51e0468de26267a2fd355/sherpa_onnx-1.12.40-cp312-cp312-win32.whl", hash = "sha256:191de45f1bd756428e6bc87ff1e99101a9fb8fb2e403b55f1ef2de0de380aad6", size = 1869113, upload-time = "2026-04-24T12:14:17.55Z" },
     { url = "https://files.pythonhosted.org/packages/2e/3c/cc251a30f1ab0a9d5c8bce9cb1db172efab45b9db1e7b4a592056807c2ff/sherpa_onnx-1.12.40-cp312-cp312-win_amd64.whl", hash = "sha256:a98c08848433af34ba0c81015f4ec1290f627d8ceec3d6d9df3380082cac408f", size = 2168433, upload-time = "2026-04-24T11:49:32.471Z" },
+]
+
+[[package]]
+name = "sherpa-onnx-core"
+version = "1.12.40"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/29/f3/1cbf41368b0c6600af67e5e28ad629eb9c0315a330b367c8a5cf44d0fd00/sherpa_onnx_core-1.12.40-py3-none-macosx_10_15_universal2.whl", hash = "sha256:af2312a6ceb09646c7740d6b21791d8a3f26d952b30c1c721731221c7e941fd9", size = 33935545, upload-time = "2026-04-24T10:46:16.052Z" },
+    { url = "https://files.pythonhosted.org/packages/44/ce/091b6f4373dc1052f927a2bfe537e4693093388939c02cd0116b7e0459fd/sherpa_onnx_core-1.12.40-py3-none-macosx_10_15_x86_64.whl", hash = "sha256:6f99b446dbb5c802ae4809cf87061b87fa2d29421083b04efa3ba62840061c80", size = 18241040, upload-time = "2026-04-24T10:46:34.797Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/be/87b7deedec6a94688b2090c53646a42045984836e0f358be693f48c7d11d/sherpa_onnx_core-1.12.40-py3-none-macosx_11_0_arm64.whl", hash = "sha256:6bb87aa47e866c64f741a211e03c4d8c57a11648503dbedfe59b689d2ad2b06f", size = 21139683, upload-time = "2026-04-24T10:40:55.941Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/ef/ed4486f5e2f5240cef0d9923adbcfadd0250e94a487f7c8823c7f7c03177/sherpa_onnx_core-1.12.40-py3-none-manylinux2014_aarch64.whl", hash = "sha256:73c77dbb0f3395c79e593879be8c6db53176598408cfb1085bff99210aab1ca2", size = 12379451, upload-time = "2026-04-24T10:50:37.745Z" },
+    { url = "https://files.pythonhosted.org/packages/13/a1/5438a8f9856c91be6f43caf6dbcb16232b979c189c5a8c0bf164411a55e5/sherpa_onnx_core-1.12.40-py3-none-manylinux2014_x86_64.whl", hash = "sha256:0ebfcdaaedd0c146518190af728bf00d068aff68f405cc192a83f163188962d9", size = 9783988, upload-time = "2026-04-24T10:59:09.489Z" },
+    { url = "https://files.pythonhosted.org/packages/84/9a/0af6f1d6ecf1d0694b70c2b69e25774e41d97b23e2907956c64c0a72923d/sherpa_onnx_core-1.12.40-py3-none-manylinux_2_35_armv7l.whl", hash = "sha256:102277449f95d73a272dcbbff96d33957895996ea5301e89b6d8124c3e996050", size = 9454886, upload-time = "2026-04-24T12:44:14.358Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/3f/87ca8694f850867001c48818447900412e3a1bf58f7645cffb6b9872f1c3/sherpa_onnx_core-1.12.40-py3-none-win32.whl", hash = "sha256:f6f47b9c477ff70c8e93f3f489823255e999b9e7180ba2a7aeee0607a4cdccdb", size = 13699886, upload-time = "2026-04-24T10:46:56.63Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/c1/2cb95cf8e8334e8e6dd8b1d6da010f8e5846c4f8c300a575b8e46b17e0d1/sherpa_onnx_core-1.12.40-py3-none-win_amd64.whl", hash = "sha256:506aa30d7af5e182cc90fcabe841d1abc842c195ec19dfd3cb9aec3562b9c1e0", size = 15633214, upload-time = "2026-04-24T11:15:35.104Z" },
 ]
 
 [[package]]
@@ -838,17 +952,23 @@ dependencies = [
 data = [
     { name = "pyarrow" },
 ]
+hardware = [
+    { name = "cv2-enumerate-cameras" },
+    { name = "pyserial" },
+]
 voice = [
     { name = "av" },
     { name = "edge-tts" },
     { name = "faster-whisper" },
     { name = "onnxruntime" },
     { name = "sherpa-onnx" },
+    { name = "sherpa-onnx-core" },
 ]
 
 [package.metadata]
 requires-dist = [
     { name = "av", marker = "extra == 'voice'", specifier = "==16.1.0" },
+    { name = "cv2-enumerate-cameras", marker = "extra == 'hardware'", specifier = "==1.4.0" },
     { name = "edge-tts", marker = "extra == 'voice'", specifier = ">=7,<8" },
     { name = "fastapi", specifier = ">=0.115,<1" },
     { name = "faster-whisper", marker = "extra == 'voice'", specifier = ">=1.1,<2" },
@@ -858,12 +978,14 @@ requires-dist = [
     { name = "onnxruntime", marker = "extra == 'voice'", specifier = "==1.32.0" },
     { name = "opencv-python-headless", specifier = "==4.11.0.86" },
     { name = "pyarrow", marker = "extra == 'data'", specifier = ">=19,<26" },
+    { name = "pyserial", marker = "extra == 'hardware'", specifier = ">=3.5,<4" },
     { name = "python-dotenv", specifier = ">=1,<2" },
     { name = "python-multipart", specifier = ">=0.0.18,<1" },
     { name = "sherpa-onnx", marker = "extra == 'voice'", specifier = "==1.12.40" },
+    { name = "sherpa-onnx-core", marker = "extra == 'voice'", specifier = "==1.12.40" },
     { name = "uvicorn", specifier = ">=0.32,<1" },
 ]
-provides-extras = ["voice", "data"]
+provides-extras = ["voice", "data", "hardware"]
 
 [[package]]
 name = "websockets"

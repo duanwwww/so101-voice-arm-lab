@@ -1,0 +1,770 @@
+"""Supervised SO-101 close-and-lift bridge using the course controller.
+
+Run with the course Python. JSON-lines requests: observe, engage_hold,
+adopt_hold(expected_goals=<six raw goals>,open_raw=<previous opening>),
+close_gripper, lift(mm), return_start, open_gripper(supported_object=true),
+support_release(supported=true), exit. Every motion returns accepted; observe
+reports measured completion. EOF/error closes communication without Torque=0.
+This session has no collision sensor; the operator must supervise the scene.
+It is the motion-side adapter for the first measured close/lift experiment, not
+an autonomous pick-and-place executable.
+"""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+from contextlib import redirect_stdout
+from copy import deepcopy
+from datetime import datetime, timezone
+import importlib.metadata
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import queue
+import sys
+import threading
+import time
+
+PROJECT = Path(__file__).resolve().parents[1]
+COURSE = Path(os.environ.get('VOICE_ARM_COURSE_PATH',
+                             PROJECT.parent / 'so101_lab_new')).resolve()
+sys.path.insert(0, str(COURSE))
+# Native libraries must initialize before a background Windows stdin reader.
+import numpy as np
+from so101_core import ArmModel, JOINTS
+from control import RealController, TrackingError
+
+BODY = tuple(JOINTS[:5])
+TICKS_PER_DEG = 4095 / 360
+
+
+class SessionError(RuntimeError):
+    pass
+
+
+class PacketGuard:
+    """Exact staged Goal/Torque allowlist; no configuration/calibration writes."""
+    def __init__(self, handler, calibration):
+        if handler.is_open:
+            raise SessionError('Install packet guard before opening the port')
+        self.transport = handler.writePort
+        self.cal = {entry.id: entry for entry in calibration.values()}
+        self.expected_goals = {}
+        self.expected_torque = {}
+        self.hard_fault = False
+        self.counts = Counter()
+        handler.writePort = self.write
+
+    def write(self, packet):
+        raw = bytes(packet)
+        if len(raw) < 6 or raw[:2] != b'\xff\xff' or len(raw) != raw[3] + 4 or raw[3] < 2 or sum(raw[2:]) & 255 != 255:
+            raise SessionError('Invalid or concatenated packet')
+        op, params = raw[4], raw[5:-1]
+        if op == 1:
+            if params or raw[2] not in self.cal:
+                raise SessionError('Invalid PING')
+        elif op == 2:
+            if raw[2] not in self.cal or len(params) != 2 or not params[1] or sum(params) > 256:
+                raise SessionError('Invalid READ')
+        elif op == 0x82:
+            if raw[2] != 254 or len(params) < 3 or not params[1] or sum(params[:2]) > 256 or not set(params[2:]) <= set(self.cal):
+                raise SessionError('Invalid SYNC_READ')
+        else:
+            if op == 3 and raw[2] in self.cal and len(params) >= 2:
+                address, writes = params[0], [(raw[2], params[1:])]
+            elif op == 0x83 and raw[2] == 254 and len(params) >= 4 and params[1] in (1, 2):
+                address, width = params[:2]
+                data = params[2:]
+                if len(data) % (width + 1):
+                    raise SessionError('Incomplete SYNC_WRITE')
+                writes = [(data[i], data[i + 1:i + 1 + width]) for i in range(0, len(data), width + 1)]
+            else:
+                raise SessionError('Only PING/READ/SYNC_READ and staged writes are permitted')
+            if len({motor for motor, _ in writes}) != len(writes):
+                raise SessionError('Duplicate write motor')
+            for motor, data in writes:
+                value = int.from_bytes(data, 'little')
+                if motor not in self.cal:
+                    raise SessionError('Unexpected motor')
+                if address == 42 and len(data) == 2:
+                    cal = self.cal[motor]
+                    if self.hard_fault or self.expected_goals.get(motor) != value or not cal.range_min <= value <= cal.range_max:
+                        raise SessionError('Goal not explicitly staged, out of calibration, or fault locked')
+                elif address == 40 and len(data) == 1 and value in (0, 1):
+                    if self.expected_torque.get(motor) != value or (self.hard_fault and value == 1):
+                        raise SessionError('Torque write not explicitly staged or enable fault locked')
+                else:
+                    raise SessionError(f'Forbidden register write {address}')
+        count = self.transport(raw)
+        self.counts[f'0x{op:02x}'] += 1
+        return count
+
+
+def calibration_dict(calibration):
+    return {name: {'id': c.id, 'homing_offset': c.homing_offset,
+                   'range_min': c.range_min, 'range_max': c.range_max}
+            for name, c in calibration.items()}
+
+
+class HoldSession:
+    def __init__(self, robot, model, log_path, clock=time.monotonic):
+        self.robot, self.bus, self.arm = robot, robot.bus, model
+        self.clock = clock
+        self.cal = robot.calibration
+        if set(self.cal) != set(JOINTS) or any(self.cal[n].id != i for i, n in enumerate(JOINTS, 1)):
+            raise SessionError('Six correctly identified calibrated joints are required')
+        self.guard = PacketGuard(self.bus.port_handler, self.cal)
+        for i, name in enumerate(BODY):
+            half_span = (self.cal[name].range_max - self.cal[name].range_min) / TICKS_PER_DEG * math.pi / 360
+            self.arm.limits[i] = [max(self.arm.limits[i, 0], -half_span), min(self.arm.limits[i, 1], half_span)]
+        self.state, self.active = 'DISCONNECTED', None
+        self.actual = None
+        self.armed = False
+        self.torque_may_be_enabled = False
+        self.adoption_observe_only = False
+        self.fault = None
+        self.fault_snapshot = None
+        self.goals = {}
+        self.body_start = None
+        self.body_start_q = None
+        self.grasp_start_q = None
+        self.body_history = []
+        self.body_budget_deg = 30.0
+        self.open_raw = None
+        self.grip_goal = None
+        self.grip_evidence = False
+        self.first_lift_done = False
+        self.pause_hold_used = False
+        self.calibration_verified = False
+        self.last_poll = -math.inf
+        self.last_step = self.clock()
+        self.last_gripper_write = -math.inf
+        self.log_path = Path(log_path)
+        self.log_path.parent.mkdir(parents=True, exist_ok=True)
+        self.stream = self.log_path.open('x+', encoding='utf-8')
+        self.records = []
+        self.receipts = {}
+        self.record('session_started', {'robot_id': str(robot.id), 'port': robot.config.port,
+                                      'no_automatic_torque_release': True})
+
+    def record(self, kind, data):
+        self.records.append({'utc': datetime.now(timezone.utc).isoformat(), 'mono': self.clock(),
+                             'kind': kind, 'data': deepcopy(data)})
+        content = {'state': self.state, 'armed': self.armed,
+                   'torque_may_be_enabled': self.torque_may_be_enabled or self.armed, 'fault': self.fault,
+                   'fault_snapshot': self.fault_snapshot, 'records': self.records}
+        self.stream.seek(0)
+        json.dump(content, self.stream, ensure_ascii=False, indent=2)
+        self.stream.write('\n')
+        self.stream.truncate()
+        self.stream.flush()
+        os.fsync(self.stream.fileno())
+
+    def hard_fault(self, reason):
+        if self.fault_snapshot is None:
+            self.fault_snapshot = {'reason': reason, 'actual': deepcopy(self.actual),
+                                   'goals': dict(self.goals), 'active': deepcopy(self.active)}
+        self.fault = reason
+        self.guard.hard_fault = True
+        self.active = None
+        self.state = 'FAULT_READONLY'
+        self.record('fault_readonly', self.fault_snapshot)
+
+    def connect(self):
+        if self.bus.port_handler.is_open and self.calibration_verified:
+            return
+        if not self.bus.port_handler.is_open:
+            self.bus.connect()
+        actual_cal = self.bus.read_calibration()
+        if calibration_dict(actual_cal) != calibration_dict(self.cal):
+            self.hard_fault('Device calibration differs from local None.json')
+            raise SessionError(self.fault)
+        self.calibration_verified = True
+        self.state = 'OBSERVING'
+        self.read()
+
+    def read(self):
+        try:
+            # Read status first and latch immediately; diagnostics cannot overwrite it.
+            status = self.bus.sync_read('Status', normalize=False)
+            if set(status) != set(JOINTS):
+                raise SessionError('Incomplete six-axis Status feedback')
+            core = {'status': dict(status), 'sampled_mono': self.clock(),
+                    'sampling_note': 'Sequential register samples, not simultaneous physical metrology'}
+            self.actual = core
+            if any(status.values()):
+                self.hard_fault(f'Nonzero raw Status: {status}')
+            for register, key in [('Present_Position', 'raw'), ('Goal_Position', 'goal_raw'),
+                                  ('Torque_Enable', 'torque'),
+                                  ('Present_Voltage', 'voltage_raw'), ('Present_Temperature', 'temperature_raw')]:
+                values = self.bus.sync_read(register, normalize=False)
+                if set(values) != set(JOINTS) or any(not math.isfinite(float(v)) for v in values.values()):
+                    raise SessionError(f'Incomplete/invalid six-axis {register} feedback')
+                core[key] = dict(values)
+                if key == 'torque':
+                    self.torque_may_be_enabled = any(values.values())
+            self.actual = core
+            self.last_poll = self.clock()
+            self.record('observation', core)
+            return core
+        except Exception as exc:
+            self.hard_fault(f'Read failure: {type(exc).__name__}: {exc}')
+            raise
+
+    def q_from_raw(self, raw):
+        obs = {}
+        for name in JOINTS:
+            cal, value = self.cal[name], raw[name]
+            obs[f'{name}.pos'] = ((value - (cal.range_min + cal.range_max) / 2) / TICKS_PER_DEG
+                                 if name != 'gripper' else 100 * (value - cal.range_min) / (cal.range_max - cal.range_min))
+        return self.arm.from_observation(obs)
+
+    def raw_from_q(self, q):
+        return {name: round((self.cal[name].range_min + self.cal[name].range_max) / 2 + math.degrees(q[i]) * TICKS_PER_DEG)
+                for i, name in enumerate(BODY)}
+
+    def validate_pose(self, raw):
+        if any(not self.cal[n].range_min <= raw[n] <= self.cal[n].range_max for n in JOINTS):
+            raise SessionError('Current pose is outside calibration limits; observe remains available')
+        q = self.q_from_raw(raw)
+        if np.any(q < self.arm.limits[:, 0]) or np.any(q > self.arm.limits[:, 1]):
+            raise SessionError('Current pose is outside the model/calibration intersection')
+        return q
+
+    def ensure_healthy(self):
+        if not self.calibration_verified:
+            raise SessionError('Calibration has not been verified against the device')
+        if self.fault or self.guard.hard_fault:
+            raise SessionError('FAULT_READONLY is latched; only observe/support_release/exit remain')
+        if self.actual is None or set(self.actual.get('raw', {})) != set(JOINTS):
+            raise SessionError('No complete fresh six-axis feedback')
+        if self.armed and any(self.actual['torque'][n] != 1 for n in JOINTS):
+            self.hard_fault('Torque feedback changed while holding')
+            raise SessionError(self.fault)
+
+    def write_goals(self, values, reason, dt=0.05):
+        self.ensure_healthy()
+        if values and all(self.goals.get(name) == value for name, value in values.items()):
+            return  # Holding never requires repeating an unchanged Goal_Position.
+        if reason.startswith('body') and 'gripper' in values:
+            raise SessionError('Body movement must never rewrite the gripper goal')
+        for name, value in values.items():
+            cal = self.cal[name]
+            if not isinstance(value, int) or not cal.range_min <= value <= cal.range_max:
+                raise SessionError('Goal outside calibration')
+            if name in BODY and self.body_start is not None:
+                if abs(value - self.body_start[name]) > math.ceil(self.body_budget_deg * TICKS_PER_DEG):
+                    raise SessionError(f'Body session budget exceeds {self.body_budget_deg:g} degrees')
+                if reason == 'body_move' and abs(value - self.goals[name]) > math.ceil(2 * TICKS_PER_DEG * min(dt, .05)) + 1:
+                    raise SessionError('Body command exceeds 2 degree/s slew allowance')
+            if name == 'gripper' and reason != 'engage_seed':
+                if not max(2187, cal.range_min) <= value <= self.open_raw:
+                    raise SessionError('Gripper goal outside this station/session range')
+                if abs(value - self.grip_goal) > 8 or self.clock() - self.last_gripper_write < .149:
+                    raise SessionError('Gripper step/rate exceeds 8 raw per 150ms')
+        self.guard.expected_goals = {self.cal[n].id: v for n, v in values.items()}
+        try:
+            self.bus.sync_write('Goal_Position', values, normalize=False)
+            self.goals.update(values)
+            if 'gripper' in values:
+                self.grip_goal = values['gripper']
+                self.last_gripper_write = self.clock()
+            self.record('goal_written', {'reason': reason, 'raw': values})
+        except Exception as exc:
+            self.hard_fault(f'Goal write unconfirmed: {exc}')
+            raise
+        finally:
+            self.guard.expected_goals = {}
+
+    def torque(self, value):
+        if value == 1:
+            self.ensure_healthy()
+            self.armed = True  # Partial enable failures must remain HOLDING_UNKNOWN.
+            self.torque_may_be_enabled = True
+        self.guard.expected_torque = {self.cal[n].id: value for n in JOINTS}
+        try:
+            for name in JOINTS:
+                self.bus.write('Torque_Enable', name, value, normalize=False)
+            readback = self.bus.sync_read('Torque_Enable', normalize=False)
+            if set(readback) != set(JOINTS) or any(v != value for v in readback.values()):
+                raise SessionError('Six-axis torque readback mismatch')
+            if self.actual:
+                self.actual['torque'] = dict(readback)
+            self.armed = bool(value)
+            self.torque_may_be_enabled = bool(value)
+            self.record('torque_verified', {'value': value, 'raw': readback})
+        except Exception as exc:
+            self.hard_fault(f'Torque result unknown: {exc}')
+            raise
+        finally:
+            self.guard.expected_torque = {}
+
+    def pause_body(self, reason):
+        self.active = None
+        if self.fault or self.guard.hard_fault:
+            self.state = 'FAULT_READONLY'
+            raise SessionError('Protection/read fault remains latched; pause cannot rewrite a goal or clear the state')
+        if self.pause_hold_used:
+            self.state = 'PAUSED_HOLD'
+            return
+        self.read()
+        self.ensure_healthy()
+        self.pause_hold_used = True
+        # Single cancellation hold for the body; gripper remains on its prior goal.
+        if self.armed:
+            self.write_goals({n: int(self.actual['raw'][n]) for n in BODY}, 'body_pause_hold')
+        self.state = 'PAUSED_HOLD'
+        self.record('paused_hold', {'reason': reason, 'gripper_goal_unchanged': self.grip_goal})
+
+    def orientation(self, q):
+        self.arm.fk(q)
+        return self.arm.kin_data.site_xmat[self.arm.site].reshape(3, 3).copy()
+
+    def plan_lift(self, millimetres):
+        if not isinstance(millimetres, (int, float)) or isinstance(millimetres, bool) or not math.isfinite(millimetres) or not 0 < millimetres <= 5:
+            raise SessionError('Lift must be within (0,5] mm')
+        if not self.first_lift_done and millimetres > 2:
+            raise SessionError('First supervised lift is limited to 1–2 mm')
+        seed = self.validate_pose(self.actual['raw'])
+        origin = self.grasp_start_q if self.grasp_start_q is not None else self.body_start_q
+        start_xyz = self.arm.fk(origin)
+        current_xyz = self.arm.fk(seed)
+        current_height = (current_xyz[2] - start_xyz[2]) * 1000
+        if millimetres <= current_height + .1:
+            raise SessionError('Lift height must increase from current height; use return_start to lower')
+        reference_rotation = self.orientation(origin)
+        points, evidence = [], []
+        heights = list(np.arange(current_height + 1, millimetres, 1)) + [float(millimetres)]
+        for height in heights:
+            xyz = start_xyz + np.array([0, 0, height / 1000])
+            q, error, ok = self.arm.ik(xyz, seed)
+            q[5] = seed[5]
+            if not ok or error > .0002 or np.any(q < self.arm.limits[:, 0]) or np.any(q > self.arm.limits[:, 1]):
+                raise SessionError('An IK waypoint failed model/calibration limits')
+            delta = np.abs(np.rad2deg(q[:5] - self.body_start_q[:5]))
+            rotation = self.orientation(q)
+            angle = math.degrees(math.acos(float(np.clip((np.trace(reference_rotation.T @ rotation) - 1) / 2, -1, 1))))
+            if np.max(delta) > self.body_budget_deg or angle > 5:
+                raise SessionError('IK waypoint exceeds session joint/orientation budget')
+            points.append(q.copy())
+            evidence.append({'height_mm': height, 'residual_m': error, 'body_delta_deg': delta.tolist(), 'orientation_delta_deg': angle})
+            seed = q
+        self.record('lift_plan_validated', evidence)
+        return points
+
+    def plan_relative(self, dx_mm, dy_mm, dz_mm):
+        values = (dx_mm, dy_mm, dz_mm)
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or
+               not math.isfinite(v) for v in values):
+            raise SessionError('Relative XYZ needs three finite millimetre values')
+        delta_mm = np.asarray(values, dtype=float)
+        distance = float(np.linalg.norm(delta_mm))
+        if not 0 < distance <= 4.0:
+            raise SessionError('Each relative Cartesian step must be within (0,4] mm')
+        seed = self.validate_pose(self.actual['raw'])
+        start_xyz = self.arm.fk(seed)
+        reference_rotation = self.orientation(seed)
+        session_rotation = self.orientation(self.body_start_q)
+        points, evidence = [], []
+        for index in range(1, math.ceil(distance) + 1):
+            alpha = min(1.0, index / math.ceil(distance))
+            xyz = start_xyz + alpha * delta_mm / 1000
+            q, error, ok = self.arm.ik(xyz, seed)
+            q[5] = seed[5]
+            if not ok or error > .0002 or np.any(q < self.arm.limits[:, 0]) or np.any(q > self.arm.limits[:, 1]):
+                raise SessionError('A relative IK waypoint failed model/calibration limits')
+            body_delta = np.abs(np.rad2deg(q[:5] - self.body_start_q[:5]))
+            rotation = self.orientation(q)
+            angle = math.degrees(math.acos(float(np.clip(
+                (np.trace(reference_rotation.T @ rotation) - 1) / 2, -1, 1))))
+            session_angle = math.degrees(math.acos(float(np.clip(
+                (np.trace(session_rotation.T @ rotation) - 1) / 2, -1, 1))))
+            if np.max(body_delta) > self.body_budget_deg or angle > 5 or session_angle > 10:
+                raise SessionError('Relative waypoint exceeds session joint/orientation budget')
+            points.append(q.copy())
+            evidence.append({'fraction': alpha, 'residual_m': error,
+                             'body_delta_deg': body_delta.tolist(),
+                             'orientation_delta_deg': angle,
+                             'session_orientation_delta_deg': session_angle})
+            seed = q
+        self.record('relative_plan_validated', {'delta_mm': delta_mm.tolist(),
+                                                'waypoints': evidence,
+                                                'collision_sensor': False})
+        return points
+
+    def start_body(self, points, final_state):
+        q = self.q_from_raw(self.actual['raw'])
+        controller = RealController(self.arm, q, speed=2, max_speed=2, tracking_limit=2,
+                                    stall_error=.5, timeout=1.5)
+        self.controller = controller
+        self.active = {'kind': 'body', 'points': [p.tolist() for p in points], 'index': 0,
+                       'final_state': final_state, 'settle_since': None, 'started': self.clock()}
+        self.pause_hold_used = False
+        self.controller.goal = np.array(points[0])
+        self.state = 'BODY_MOVING'
+        self.last_step = self.clock()
+
+    def plan_return(self):
+        current = self.validate_pose(self.actual['raw'])
+        target = self.body_start_q.copy()
+        target[5] = current[5]
+        low = {n: min(min(p[n] for p in self.body_history), self.actual['raw'][n]) - 3 for n in BODY}
+        high = {n: max(max(p[n] for p in self.body_history), self.actual['raw'][n]) + 3 for n in BODY}
+        start_z, floor_z = self.arm.fk(current)[2], self.arm.fk(target)[2]
+        previous_z = start_z
+        reference_rotation = self.orientation(target)
+        for alpha in np.linspace(0, 1, 21):
+            q = current + alpha * (target - current)
+            raw = self.raw_from_q(q)
+            z = self.arm.fk(q)[2]
+            rotation = self.orientation(q)
+            angle = math.degrees(math.acos(float(np.clip((np.trace(reference_rotation.T @ rotation) - 1) / 2, -1, 1))))
+            if np.any(q < self.arm.limits[:, 0]) or np.any(q > self.arm.limits[:, 1]):
+                raise SessionError('Return interpolation leaves model/calibration limits')
+            if any(not low[n] <= raw[n] <= high[n] or
+                   abs(raw[n] - self.body_start[n]) > math.ceil(self.body_budget_deg*TICKS_PER_DEG)
+                   for n in BODY):
+                raise SessionError('Return interpolation leaves the recorded joint corridor/session budget')
+            if z > start_z + .0002 or z < floor_z - .0002 or z > previous_z + .0002 or angle > 5:
+                raise SessionError('Return would rise, undershoot the initial height, or exceed orientation budget')
+            previous_z = z
+        self.record('return_plan_validated', {'method': 'current measured pose to original start',
+                                              'start_model_z_m': start_z, 'end_model_z_m': floor_z,
+                                              'validation_samples': 21, 'physical_path_verified': False})
+        return [current + alpha * (target - current) for alpha in (.25, .5, .75, 1)]
+
+    def command(self, request):
+        request_id = request.get('id')
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 160:
+            raise SessionError('Every request needs a nonempty bounded id')
+        encoded = json.dumps(request, sort_keys=True, separators=(',', ':'),
+                             ensure_ascii=False).encode('utf-8')
+        digest = hashlib.sha256(encoded).hexdigest()
+        old = self.receipts.get(request_id)
+        if old is not None:
+            if old['request_sha256'] != digest:
+                raise SessionError('A request id cannot be reused for different content')
+            self.record('command_replay', {'id': request_id,
+                                           'request_sha256': digest})
+            return deepcopy(old['result'])
+        result = self._command_once(request)
+        self.receipts[request_id] = {'request_sha256': digest,
+                                     'result': deepcopy(result)}
+        return result
+
+    def _command_once(self, request):
+        op = request.get('op')
+        self.record('command', request)
+        if op == 'exit':
+            self.active = None
+            self.state = 'HOLDING_UNKNOWN' if self.armed or self.torque_may_be_enabled else 'EXITING'
+            result = self.public()
+            self.record('command_result', result)
+            return result
+        self.connect()
+        if op == 'observe':
+            self.read()
+        elif op == 'pause':
+            self.pause_body('Explicit operator pause')
+        elif op == 'support_release':
+            if request.get('supported') is not True:
+                raise SessionError('Explicit supported=true is required to release torque')
+            self.active = None
+            self.torque(0)
+            self.state = 'RELEASED'
+        else:
+            self.read()
+            self.ensure_healthy()
+            if op == 'adopt_hold':
+                if self.armed or self.active:
+                    raise SessionError('adopt_hold is only available before this process owns an active hold')
+                expected = request.get('expected_goals')
+                if not isinstance(expected, dict) or set(expected) != set(JOINTS) or any(isinstance(v, bool) or not isinstance(v, int) for v in expected.values()):
+                    raise SessionError('expected_goals must contain exactly six integer raw goals')
+                if any(self.actual['torque'][n] != 1 for n in JOINTS):
+                    raise SessionError('Read-only adoption requires all six Torque_Enable values equal 1')
+                q = self.validate_pose(self.actual['raw'])
+                live_goals = self.bus.sync_read('Goal_Position', normalize=False)
+                if set(live_goals) != set(JOINTS) or any(live_goals[n] != expected[n] for n in JOINTS):
+                    raise SessionError(f'Existing six-axis goals do not match expected_goals: {live_goals}')
+                if any(not self.cal[n].range_min <= live_goals[n] <= self.cal[n].range_max for n in JOINTS):
+                    raise SessionError('Existing goals are outside the matching calibration')
+                opening = request.get('open_raw')
+                if isinstance(opening, bool) or not isinstance(opening, int) or not self.cal['gripper'].range_min <= opening <= self.cal['gripper'].range_max or opening < live_goals['gripper']:
+                    raise SessionError('open_raw must be a calibrated integer opening >= existing gripper goal')
+                # Observe again after the goal read: do not adopt on stale status/torque.
+                self.read()
+                self.ensure_healthy()
+                if any(self.actual['torque'][n] != 1 for n in JOINTS):
+                    raise SessionError('Torque changed during read-only adoption')
+                q = self.validate_pose(self.actual['raw'])
+                self.armed = True
+                self.torque_may_be_enabled = True
+                self.goals = {n: int(live_goals[n]) for n in JOINTS}
+                self.body_start = {n: int(self.actual['raw'][n]) for n in BODY}
+                self.body_start_q = q.copy()
+                self.body_history = [dict(self.body_start)]
+                self.open_raw = opening
+                self.grip_goal = self.goals['gripper']
+                self.grip_evidence = False
+                self.pause_hold_used = False
+                self.adoption_observe_only = True
+                self.state = 'ENGAGED_HOLD'
+                self.record('read_only_adopted', {'actual_raw': self.actual['raw'], 'expected_goals': expected,
+                                                 'open_raw': opening, 'writes_or_enable_sent': False})
+            elif op == 'engage_hold':
+                if self.armed:
+                    return self.public()
+                q = self.validate_pose(self.actual['raw'])
+                if any(self.actual['torque'].values()):
+                    raise SessionError('All six motor torques must initially be off')
+                mode = self.bus.sync_read('Operating_Mode', normalize=False)
+                if set(mode) != set(JOINTS) or any(mode.values()):
+                    raise SessionError('Position mode required; session does not reconfigure motors')
+                seed = {n: int(self.actual['raw'][n]) for n in JOINTS}
+                self.write_goals(seed, 'engage_seed')
+                goals = self.bus.sync_read('Goal_Position', normalize=False)
+                self.read()
+                if set(goals) != set(JOINTS) or any(goals[n] != seed[n] or abs(self.actual['raw'][n] - seed[n]) > 5 for n in JOINTS):
+                    raise SessionError('Initial pose/goal changed before torque enable; keep support')
+                self.body_start = {n: seed[n] for n in BODY}
+                self.body_start_q = q.copy()
+                self.body_history = [dict(self.body_start)]
+                self.open_raw = seed['gripper']
+                self.grip_goal = self.open_raw
+                self.torque(1)
+                self.state = 'ENGAGED_HOLD'
+            elif op == 'close_gripper':
+                if not self.armed or self.active or self.state != 'ENGAGED_HOLD':
+                    raise SessionError('Gripper closing requires idle ENGAGED_HOLD')
+                maximum = request.get('max_raw', 600)
+                if isinstance(maximum, bool) or not isinstance(maximum, int) or not 0 < maximum <= 600:
+                    raise SessionError('max_raw must be an integer in 1..600')
+                self.active = {'kind': 'closing', 'floor': max(2187, self.cal['gripper'].range_min, self.open_raw - maximum),
+                               'contact_since': None}
+                self.grasp_start_q = self.validate_pose(self.actual['raw']).copy()
+                self.adoption_observe_only = False
+                self.state = 'CLOSING'
+            elif op == 'move_relative':
+                if not self.armed or self.active or self.state not in ('ENGAGED_HOLD', 'GRIP_HOLD', 'LIFTED_HOLD'):
+                    raise SessionError('Relative movement requires an idle known holding state')
+                if request.get('path_reviewed') is not True:
+                    raise SessionError('Relative movement requires path_reviewed=true')
+                dz = request.get('dz_mm', 0.0)
+                if isinstance(dz, bool) or not isinstance(dz, (int, float)):
+                    raise SessionError('dz_mm must be numeric')
+                if dz < 0 and request.get('visual_clearance_verified') is not True:
+                    raise SessionError('Downward movement requires visual_clearance_verified=true')
+                points = self.plan_relative(request.get('dx_mm', 0.0),
+                                            request.get('dy_mm', 0.0), dz)
+                self.start_body(points, self.state)
+            elif op == 'lift':
+                if not self.armed or self.active or self.state not in ('GRIP_HOLD', 'LIFTED_HOLD') or not self.grip_evidence:
+                    raise SessionError('Lift requires settled grip evidence and no active operation')
+                self.start_body(self.plan_lift(request.get('mm', 1)), 'LIFTED_HOLD')
+            elif op == 'return_start':
+                if not self.armed or self.active or not self.body_history:
+                    raise SessionError('No idle recorded body path to return')
+                points = self.plan_return()
+                if points:
+                    self.start_body(points, 'RETURNED_HOLD')
+                else:
+                    self.state = 'RETURNED_HOLD'
+            elif op == 'open_gripper':
+                if request.get('supported_object') is not True:
+                    raise SessionError('Explicit supported_object=true is required before opening')
+                if not self.armed or self.active:
+                    raise SessionError('Opening requires idle holding state')
+                self.active = {'kind': 'opening'}
+                self.state = 'OPENING'
+            else:
+                raise SessionError(f'Unknown command {op!r}')
+        result = self.public()
+        self.record('command_result', result)
+        return result
+
+    def tick(self):
+        if not self.bus.port_handler.is_open:
+            return
+        now = self.clock()
+        if self.active is None and now - self.last_poll < .5:
+            return
+        try:
+            self.read()
+            if self.fault or not self.armed:
+                return
+            self.ensure_healthy()
+            if self.adoption_observe_only:
+                return  # Handover and its idle monitoring are strictly read-only.
+            # Monitor the body even when only the gripper is active or idle.
+            if any(abs(self.actual['raw'][n] - self.goals[n]) > 2 * TICKS_PER_DEG for n in BODY):
+                if self.pause_hold_used:
+                    self.hard_fault('Continued body drift after the single cancellation hold; no repeated goal resets')
+                else:
+                    self.pause_body('Body following error above 2 degrees')
+                return
+            action = self.active
+            if action is None:
+                return
+            kind = action['kind']
+            if kind == 'closing':
+                lag = self.actual['raw']['gripper'] - self.grip_goal
+                candidate = max(action['floor'], self.grip_goal - 8)
+                if abs(lag) > 24:
+                    self.active, self.state = None, 'PAUSED_HOLD'
+                    self.record('grip_paused', {'lag_raw': lag, 'goal_unchanged': self.grip_goal})
+                elif lag > 12:
+                    if action['contact_since'] is None:
+                        action['contact_since'] = now
+                    elif now - action['contact_since'] >= .3:
+                        self.grip_evidence = True
+                        self.active, self.state = None, 'GRIP_HOLD'
+                        self.record('grip_hold', {'lag_raw': lag, 'goal_raw': self.grip_goal,
+                                                  'note': 'Encoder lag is only contact evidence; camera/operator must confirm object capture'})
+                else:
+                    # A short servo following lag is not contact. Any recovery
+                    # to <=12 resets the 300ms continuous-contact requirement.
+                    action['contact_since'] = None
+                    if self.actual['raw']['gripper'] - candidate > 16:
+                        pass  # Wait for following; do not start/retain a contact timer.
+                    elif candidate == self.grip_goal:
+                        self.active, self.state = None, 'PAUSED_HOLD'
+                        self.record('grip_paused', {'reason': 'Closing budget reached without contact evidence'})
+                    elif now - self.last_gripper_write >= .15:
+                        self.write_goals({'gripper': candidate}, 'gripper_close')
+            elif kind == 'opening':
+                if abs(self.actual['raw']['gripper'] - self.grip_goal) > 24:
+                    self.active, self.state = None, 'PAUSED_HOLD'
+                elif self.grip_goal >= self.open_raw and abs(self.actual['raw']['gripper'] - self.open_raw) <= 8:
+                    self.active, self.state = None, 'OPEN_HOLD'
+                elif now - self.last_gripper_write >= .15:
+                    self.write_goals({'gripper': min(self.open_raw, self.grip_goal + 8)}, 'gripper_open')
+            elif kind == 'body':
+                q = self.validate_pose(self.actual['raw'])
+                # Do not feed gripper contact lag into the body controller.
+                q[5] = self.controller.command[5]
+                self.controller.goal[5] = q[5]
+                dt = min(max(now - self.last_step, 0), .05)
+                self.controller.step(q, dt, now)
+                targets = self.raw_from_q(self.controller.command)
+                if any(targets[n] != self.goals[n] for n in BODY):
+                    self.write_goals(targets, 'body_move', dt)
+                    if targets != self.body_history[-1]:
+                        self.body_history.append(dict(targets))
+                goal = self.raw_from_q(self.controller.goal)
+                ramp_done = all(abs(self.raw_from_q(self.controller.command)[n] - goal[n]) <= 1 for n in BODY)
+                if ramp_done and action['settle_since'] is None:
+                    action['settle_since'] = now
+                if not ramp_done:
+                    action['settle_since'] = None
+                if action['settle_since'] is not None and now - action['settle_since'] >= .3:
+                    self.record('waypoint_observed', {'index': action['index'], 'command_ramp_complete': True,
+                                                      'encoder_error_deg': {n: (goal[n]-self.actual['raw'][n])/TICKS_PER_DEG for n in BODY},
+                                                      'physical_completion_verified': False})
+                    action['index'] += 1
+                    if action['index'] == len(action['points']):
+                        self.state, self.active = action['final_state'], None
+                        if self.state == 'LIFTED_HOLD':
+                            self.first_lift_done = True
+                        self.record('body_completed', {'state': self.state, 'actual_raw': self.actual['raw'],
+                                                       'gripper_goal_unchanged': self.grip_goal})
+                    else:
+                        self.controller.goal = np.array(action['points'][action['index']])
+                        action['settle_since'] = None
+                if self.active and now - action['started'] > 40:
+                    self.pause_body('Body task timeout')
+        except TrackingError as exc:
+            if not self.fault:
+                try:
+                    self.pause_body(str(exc))
+                except Exception as hold_error:
+                    self.hard_fault(f'Soft-error hold could not be confirmed: {hold_error}')
+        except Exception as exc:
+            if not self.fault:
+                self.hard_fault(f'Execution result unknown: {type(exc).__name__}: {exc}')
+        finally:
+            self.last_step = now
+
+    def public(self):
+        return {'state': self.state, 'armed': self.armed, 'fault': self.fault,
+                'torque_may_be_enabled': self.torque_may_be_enabled or self.armed,
+                'adoption_observe_only': self.adoption_observe_only,
+                'actual': deepcopy(self.actual), 'goals_raw': dict(self.goals),
+                'gripper_goal_raw': self.grip_goal, 'active': deepcopy(self.active),
+                'fault_snapshot': deepcopy(self.fault_snapshot),
+                'calibration_raw': {name: {'min': self.cal[name].range_min,
+                                           'max': self.cal[name].range_max}
+                                    for name in JOINTS},
+                'measurement': 'Encoder feedback; FK/IK are model estimates, not external metrology'}
+
+    def finish(self):
+        self.active = None
+        self.state = 'HOLDING_UNKNOWN' if self.armed or self.torque_may_be_enabled else 'CLOSED'
+        try:
+            self.record('process_exit', {'state': self.state, 'torque_zero_sent': False,
+                                         'note': 'If the process/communications fail while enabled, physically support the arm; do not assume release.'})
+        finally:
+            # Never hold/rewrite goals or disable torque in finally.
+            if self.bus.port_handler.is_open:
+                self.bus.disconnect(disable_torque=False)
+            self.stream.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', required=True)
+    parser.add_argument('--id', required=True, dest='robot_id')
+    parser.add_argument('--out', type=Path, required=True)
+    args = parser.parse_args()
+    if importlib.metadata.version('lerobot') != '0.6.1':
+        raise SessionError('Audited LeRobot 0.6.1 required')
+    with redirect_stdout(sys.stderr):
+        from lerobot.robots.so_follower import SO101Follower, SO101FollowerConfig
+        robot = SO101Follower(SO101FollowerConfig(port=args.port, id=args.robot_id, use_degrees=True,
+                                                disable_torque_on_disconnect=False, cameras={}))
+        session = HoldSession(robot, ArmModel(), args.out)
+    commands = queue.Queue(maxsize=32)
+    def reader():
+        for line in sys.stdin:
+            try:
+                item = json.loads(line)
+                if not isinstance(item, dict):
+                    raise ValueError('JSON object required')
+            except Exception as exc:
+                item = {'op': '_invalid', 'error': str(exc)}
+            commands.put(item)
+        commands.put(None)
+    threading.Thread(target=reader, daemon=True).start()
+    print(json.dumps({'event': 'ready', 'connected': False, 'port': args.port,
+                      'calibration_id': args.robot_id}, ensure_ascii=False), flush=True)
+    try:
+        while True:
+            try:
+                request = commands.get(timeout=.05)
+            except queue.Empty:
+                request = {}
+            if request is None:
+                break
+            if request:
+                try:
+                    with redirect_stdout(sys.stderr):
+                        result = session.command(request)
+                    reply = {'id': request.get('id'), 'ok': True, 'result': result}
+                except Exception as exc:
+                    reply = {'id': request.get('id'), 'ok': False, 'error': f'{type(exc).__name__}: {exc}', 'result': session.public()}
+                    session.record('command_error', reply)
+                print(json.dumps(reply, ensure_ascii=False), flush=True)
+                if request.get('op') == 'exit':
+                    break
+            with redirect_stdout(sys.stderr):
+                session.tick()
+    finally:
+        with redirect_stdout(sys.stderr):
+            session.finish()
+    return 0
+
+
+if __name__ == '__main__':
+    raise SystemExit(main())

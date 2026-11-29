@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SO-101 真机调试台</title>
+  <style>
+    :root{font-family:"Microsoft YaHei",system-ui,sans-serif;color:#19332e;background:#f2f5f2;color-scheme:light}
+    *{box-sizing:border-box}body{margin:0}main{max-width:1280px;margin:auto;padding:28px 24px 40px}
+    header,.row,.status-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;margin-bottom:18px}
+    h1{font-size:clamp(23px,3vw,31px);margin:6px 0 0}h2{font-size:17px;margin:0 0 14px}p{line-height:1.65;margin:10px 0}
+    .eyebrow{font-size:14px;font-weight:700;color:#8e421a}.pill{font-size:13px;border:1px solid #ccd8d1;background:#fff;border-radius:24px;padding:6px 12px}
+    .scope{border-left:4px solid #b56a24;padding:12px 16px;background:#fff6e8;color:#71491d;margin-bottom:20px;font-size:14px}
+    .grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(320px,1fr);gap:18px;align-items:start}
+    section{background:#fff;border:1px solid #d2ded5;border-radius:12px;padding:20px;margin-bottom:18px}
+    figure{margin:0;background:#1d2a27;border-radius:8px;overflow:hidden}#camera{display:block;width:100%;aspect-ratio:4/3;max-height:520px;object-fit:contain}
+    figcaption{color:#c6d8cf;padding:9px 12px;font-size:12px;line-height:1.6}.muted{font-size:13px;color:#5b7065}.status-row{font-size:13px;margin:14px 0}
+    dl{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px 12px;font-size:13px;margin:14px 0 0}dt{color:#617468}dd{margin:0;overflow-wrap:anywhere;line-height:1.5}
+    .divider{border-top:1px solid #e1e8e2;margin-top:16px;padding-top:16px}.controls{display:flex;gap:9px;flex-wrap:wrap}
+    button,.upload{font:inherit;font-size:14px;border:1px solid #bacbbf;border-radius:7px;background:#fff;color:#244e3b;padding:9px 13px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    button:hover:enabled,.upload:hover{background:#eff6ef}button:disabled,.upload.disabled{opacity:.5;cursor:default}.primary{background:#1c684d;color:#fff;border-color:#1c684d}.primary:hover:enabled{background:#15543d}
+    .pause{border-color:#ac483f;color:#922e26;background:#fff8f7;font-weight:700}.pause:hover:enabled{background:#ffebe7}
+    button:focus-visible,.upload:focus-within,textarea:focus-visible,summary:focus-visible{outline:3px solid #76a592;outline-offset:3px}
+    textarea{width:100%;resize:vertical;min-height:100px;border:1px solid #b9cbbc;border-radius:8px;padding:12px;font:inherit;line-height:1.6;margin:8px 0 12px}
+    label{font-size:14px}.upload input{position:absolute;opacity:0;width:1px;height:1px;overflow:hidden}.voice{margin:12px 0}
+    .notice{min-height:1.6em;font-size:13px;line-height:1.6;color:#8d471e}.recording{color:#a52c24!important;border-color:#a52c24!important;background:#fff5f4!important}
+    #replyBar{padding:10px 12px;background:#eef6ef;border-radius:7px;margin-bottom:12px;font-size:13px}#replyBar button{font-size:12px;padding:4px 8px;margin-top:8px}
+    .receipt-message{font-size:16px;font-weight:600;line-height:1.6;white-space:pre-wrap}.receipt-status{font-size:12px;color:#5a7163;margin-bottom:8px}
+    details{margin-top:15px}summary{font-size:13px;cursor:pointer}pre{font:12px/1.65 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;background:#f6f8f5;border:1px solid #e0e7de;border-radius:6px;padding:12px;max-height:260px;overflow:auto}
+    .full{width:100%}#unsupported{color:#a33127;font-weight:600}[hidden]{display:none!important}
+    @media(max-width:850px){main{padding:20px 12px}.grid{grid-template-columns:1fr}section{padding:16px}#camera{max-height:440px}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <div><span class="eyebrow">真机 · 初次接入</span><h1>SO-101 语音调试台</h1></div>
+    <span id="connection" class="pill" role="status">正在连接控制服务…</span>
+  </header>
+  <div class="scope"><strong>当前阶段：腕关节验证。</strong> 接通后五个臂关节保持当前位置，仅腕俯仰允许单次及累计 ±3° 微动，夹爪保持卸力。XYZ 平移、抓取和放置仍需实测标定。语音转写后请核对方向、数值和单位，再发送。</div>
+  <p id="unsupported" hidden role="alert"></p>
+  <div class="grid">
+    <div>
+      <section>
+        <h2>现场画面</h2>
+        <figure><img id="camera" alt="SO-101 现场固定摄像头画面"><figcaption id="cameraStatus">正在读取本机摄像头；这里显示真实画面。</figcaption></figure>
+        <div class="status-row"><span id="cameraAge">画面更新：待确认</span><span id="objectCount">红色候选：待观测</span></div>
+        <dl><dt>目标坐标</dt><dd id="coordinates">未标定，不能据此抓放</dd><dt>夹持状态</dt><dd id="holding">未确认</dd><dt>任务完成</dt><dd id="completion">未确认</dd></dl>
+      </section>
+      <section>
+        <h2>机械臂状态</h2>
+        <dl>
+          <dt>设备连接</dt><dd id="device">待确认</dd>
+          <dt>关节标定</dt><dd id="jointCalibration">待确认</dd>
+          <dt>已接通关节</dt><dd id="armedJoints">无</dd>
+          <dt>当前角度</dt><dd id="jointAngles">待反馈</dd>
+          <dt>扭矩使能</dt><dd id="torques">待反馈</dd>
+          <dt>动作状态</dt><dd id="motion">待确认</dd>
+          <dt>设备故障</dt><dd id="fault">待确认</dd>
+        </dl>
+        <div class="divider controls">
+          <button id="arm" disabled>接通机械臂保持</button>
+          <button id="pause" class="pause" disabled>暂停当前动作</button>
+          <button id="release" class="pause" disabled>托稳后卸力</button>
+        </div>
+        <p id="armStatus" class="muted">等待设备与相机检查完成。</p>
+        <p id="heartbeatStatus" class="muted">本机控制连接待建立。</p>
+      </section>
+    </div>
+    <aside>
+      <section>
+        <h2>语音与文字指令</h2>
+        <p class="muted">本地 SenseVoiceSmall 识别 · 交大 DeepSeek Reasoner 规划</p>
+        <form id="commandForm">
+          <label for="commandText">指令文本</label>
+          <textarea id="commandText" maxlength="600" rows="3" placeholder="例如：手腕向下转两度半"></textarea>
+          <div class="controls voice">
+            <button id="record" type="button">开始录音</button>
+            <label id="uploadLabel" class="upload">上传录音<input id="audioFile" type="file" accept="audio/*"></label>
+          </div>
+          <p id="audioStatus" class="muted" role="status">可录制或上传不超过 30 秒的短口令。</p>
+          <div id="replyBar" hidden><div id="replyQuestion"></div><button id="newCommand" type="button">作为新指令</button></div>
+          <button id="send" type="submit" class="primary full" disabled>发送指令</button>
+        </form>
+        <p id="busyStatus" class="muted">执行期间仍可录音或暂停；新的运动指令须等待当前动作完成。</p>
+        <p id="notice" class="notice" role="alert"></p>
+      </section>
+      <section>
+        <h2>执行回执</h2>
+        <div id="receiptStatus" class="receipt-status">等待指令</div>
+        <div id="receiptMessage" class="receipt-message" role="status">尚未执行动作。</div>
+        <dl><dt>原始指令</dt><dd id="receiptText">—</dd><dt>实测反馈</dt><dd id="measurement">—</dd></dl>
+        <details><summary>规划结果与控制 JSON</summary><pre id="intent">尚无规划结果。</pre></details>
+        <details><summary>模型原始回复</summary><pre id="rawReply">尚无模型回复。</pre></details>
+      </section>
+    </aside>
+  </div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const localPage = ["localhost", "127.0.0.1", "[::1]", "::1"].includes(location.hostname);
+let state = null, lastStateAt = 0, heartbeatAt = 0, armPending = false, releasePending = false;
+let audioBusy = false, startingRecording = false, recorder = null, recordingStream = null;
+let recordingTimer = null, recordingStarted = 0, chunks = [], textVersion = 0;
+let replyTo = null, latestCommandId = null, lastReceipt = null, disposed = false;
+let heartbeatPending = false;
+let cameraStarted = false;
+let lastFrameAt = 0;
+const commandTexts = new Map(), pendingCommands = new Set();
+
+const jointNames = {shoulder_pan:"底座", shoulder_lift:"肩部", elbow_flex:"肘部", wrist_flex:"腕俯仰", wrist_roll:"腕旋转", gripper:"夹爪"};
+const statuses = {success:"已完成", completed:"已完成", paused:"已暂停", released:"已卸力", stopped:"已停止", busy:"设备忙碌", rejected:"未执行", blocked:"未执行", error:"发生错误", failed:"执行失败", needs_clarification:"需要补充", clarification:"需要补充", clarify:"需要补充", ignored:"已忽略", observed:"状态查询", armed:"机械臂已接通保持"};
+function text(value, fallback="—") { return value === null || value === undefined ? fallback : typeof value === "string" ? value : JSON.stringify(value, null, 2); }
+function notice(message) { $("notice").textContent = message || ""; }
+function freshState() { return state?.mode === "real" && Date.now() - lastStateAt < 4000; }
+function validLocalService() { return localPage && freshState(); }
+function freshView() {
+  return freshState() && Date.now() - lastStateAt < 2500 && Date.now() - lastFrameAt < 2000
+    && typeof state.camera_age_s === "number" && Number.isFinite(state.camera_age_s)
+    && state.camera_age_s >= 0 && state.camera_age_s < 2 && !state.camera_error;
+}
+function uuid() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return "10000000-1000-4000-8000-100000000000".replace(/[018]/g, c => (Number(c) ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> Number(c) / 4).toString(16));
+}
+
+async function api(path, {body, file, timeout=150000}={}) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  const options = {method: body !== undefined || file ? "POST" : "GET", cache:"no-store", signal:controller.signal};
+  if (file) options.body = file;
+  else if (body !== undefined) { options.headers = {"Content-Type":"application/json"}; options.body = JSON.stringify(body); }
+  try {
+    const response = await fetch(path, options);
+    const raw = await response.text();
+    let result;
+    try { result = raw ? JSON.parse(raw) : {}; } catch { throw new Error("控制服务未返回有效 JSON（HTTP " + response.status + "）。"); }
+    if (!response.ok) throw new Error(text(result.detail || result.message || result, "HTTP " + response.status));
+    return result;
+  } catch (error) {
+    if (error.name === "AbortError") throw new Error("请求超时，执行结果尚未确认。请查看机械臂状态，必要时点击暂停；不要重复发送同一动作。");
+    throw error;
+  } finally { clearTimeout(timer); }
+}
+
+function controls() {
+  const service = validLocalService();
+  $("arm").disabled = !service || !freshView() || state?.ready_to_arm !== true || !!state?.busy || armPending || releasePending || Date.now() - heartbeatAt > 3500;
+  $("pause").disabled = !localPage || state?.mode !== "real";
+  $("release").disabled = !service || releasePending || !!state?.release_pending;
+  $("send").disabled = !service || audioBusy || startingRecording || !!recorder || !$("commandText").value.trim();
+  $("record").disabled = audioBusy || startingRecording || !localPage || !navigator.mediaDevices?.getUserMedia || !window.MediaRecorder;
+  $("audioFile").disabled = audioBusy || startingRecording || !!recorder || !localPage;
+  $("uploadLabel").classList.toggle("disabled", $("audioFile").disabled);
+  $("record").textContent = recorder ? "结束录音并转写" : startingRecording ? "正在打开麦克风…" : "开始录音";
+  $("record").classList.toggle("recording", !!recorder);
+}
+
+function showState(current) {
+  state = current;
+  if (current.mode !== "real") {
+    $("unsupported").hidden = false;
+    $("unsupported").textContent = "当前端口不是本真机服务，已禁用发令。请使用真机调试台地址。";
+    $("camera").removeAttribute("src");
+    lastFrameAt = 0;
+    controls(); return;
+  }
+  if (localPage) $("unsupported").hidden = true;
+  lastStateAt = Date.now();
+  if (!cameraStarted) { cameraStarted = true; refreshCamera(); }
+  const hardware = current.hardware || {}, vision = current.vision || {};
+  $("connection").textContent = hardware.connected ? (current.busy ? "真机已连接 · 处理中" : "真机已连接") : "控制服务已连接 · 设备未连接";
+  $("device").textContent = hardware.connected ? "已连接" : "未连接";
+  $("jointCalibration").textContent = hardware.calibrated ? "已加载关节标定" : "未确认";
+  $("armedJoints").textContent = Array.isArray(hardware.armed_joints) && hardware.armed_joints.length ? hardware.armed_joints.map(n => jointNames[n] || n).join("、") : "无";
+  $("jointAngles").textContent = hardware.joint_angles_deg && typeof hardware.joint_angles_deg === "object" ? Object.entries(hardware.joint_angles_deg).map(([name, value]) => (jointNames[name] || name) + " " + (typeof value === "number" && Number.isFinite(value) ? value.toFixed(2) + "°" : "未确认")).join("；") || "待反馈" : "待反馈";
+  $("torques").textContent = hardware.torques && typeof hardware.torques === "object" ? Object.entries(hardware.torques).map(([name, value]) => (jointNames[name] || name) + "：" + (value === true || value === 1 ? "已接通" : value === false || value === 0 ? "未接通" : "未确认")).join("；") || "待反馈" : text(hardware.torques, "待反馈");
+  $("motion").textContent = text(hardware.motion, current.busy ? "处理中" : "空闲");
+  $("fault").textContent = hardware.fault ? text(hardware.fault) : "未报告故障";
+  const age = current.camera_age_s;
+  $("cameraAge").textContent = "画面更新：" + (typeof age === "number" && Number.isFinite(age) ? age.toFixed(1) + " 秒前" : "未确认");
+  const objects = Array.isArray(vision.objects) ? vision.objects : [];
+  $("objectCount").textContent = "红色候选：" + objects.length + " 个（颜色检测）";
+  const mapped = objects.filter(obj => Array.isArray(obj.xy_mm));
+  $("coordinates").textContent = vision.calibrated === true && mapped.length ? mapped.map(obj => text(obj.xy_mm) + " mm" + (obj.slot ? " · " + obj.slot : "")).join("；") : "未确认；当前不能据此抓放";
+  $("holding").textContent = "未确认；夹爪位置不能证明已抓住物体";
+  $("completion").textContent = "抓放完成情况未确认；腕部动作以关节反馈核验";
+  $("armStatus").textContent = hardware.fault ? "设备故障，控制已暂停；是否仍在保持尚未确认，请现场检查。" : hardware.armed_joints?.length ? "臂关节已接通保持，夹爪未接通。" : current.ready_to_arm === true ? "设备检查已满足接通条件。接通前请托稳机械臂，并确认末端离桌面及杂物至少 5 cm。" : current.arm_pose_ready === false ? "请将机械臂托到校准中位附近；五个臂关节须各在 ±20° 内。" : "接通条件尚未满足，请查看设备及画面状态。";
+  $("busyStatus").textContent = current.busy || pendingCommands.size ? "当前请求处理中。你仍可继续录音或点击暂停；忙碌时新的运动请求不会插入当前动作。" : "执行期间仍可录音或暂停；新的运动指令须等待当前动作完成。";
+  if (current.last_receipt && (!latestCommandId || current.last_receipt.id === latestCommandId)) showReceipt(current.last_receipt);
+  controls();
+}
+
+function showReceipt(receipt) {
+  if (!receipt || typeof receipt !== "object") return;
+  if (lastReceipt && JSON.stringify(receipt) === JSON.stringify(lastReceipt)) return;
+  lastReceipt = receipt;
+  $("receiptStatus").textContent = statuses[receipt.status] || text(receipt.status, "收到回执");
+  $("receiptMessage").textContent = text(receipt.message, "已收到控制端回执。");
+  $("receiptText").textContent = text(receipt.text || commandTexts.get(receipt.id));
+  $("measurement").textContent = text(receipt.measurement, "尚无实测反馈");
+  $("intent").textContent = text(receipt.intent, "尚无控制 JSON。");
+  $("rawReply").textContent = text(receipt.raw_model_reply, "本次无模型原始回复。");
+  const clarification = ["needs_clarification", "clarification", "clarify", "awaiting_clarification"].includes(receipt.status) || !!receipt.clarification;
+  replyTo = clarification && receipt.id ? receipt.id : null;
+  $("replyBar").hidden = !replyTo;
+  $("replyQuestion").textContent = replyTo ? "补充回答将继续这条指令：" + text(receipt.clarification?.question || receipt.message, "请补充信息") : "";
+}
+
+$("commandText").addEventListener("input", () => { textVersion++; controls(); });
+$("newCommand").addEventListener("click", () => { replyTo = null; $("replyBar").hidden = true; $("commandText").focus(); });
+$("commandForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const command = $("commandText").value.trim();
+  if (!command || !validLocalService() || audioBusy || recorder || startingRecording) return;
+  const id = uuid(), prior = replyTo;
+  latestCommandId = id; commandTexts.set(id, command); pendingCommands.add(id);
+  while (commandTexts.size > 50) commandTexts.delete(commandTexts.keys().next().value);
+  $("commandText").value = ""; textVersion++; replyTo = null; $("replyBar").hidden = true;
+  notice("指令已发送，等待规划与设备回执。"); controls();
+  try {
+    const body = {id, text:command, issued_at_ms:Date.now()};
+    if (prior) body.reply_to = prior;
+    const receipt = await api("/api/commands", {body});
+    if (latestCommandId === id) { showReceipt(receipt); notice(""); }
+  } catch (error) {
+    if (latestCommandId === id) { notice(error.message); $("receiptStatus").textContent = "请求未确认"; }
+  } finally { pendingCommands.delete(id); controls(); }
+});
+
+$("pause").addEventListener("click", async () => {
+  notice("正在请求暂停…");
+  try { const result = await api("/api/pause", {body:{}, timeout:10000}); notice(text(result.message, "暂停请求已提交，请核对关节状态与实际画面。")); }
+  catch (error) { notice("暂停请求未确认：" + error.message); }
+});
+$("arm").addEventListener("click", async () => {
+  if ($("arm").disabled) return;
+  armPending = true; controls(); notice("正在接通机械臂保持…");
+  try { const result = await api("/api/arm", {body:{}, timeout:15000}); notice(text(result.message, "已收到接通回执，请核对关节状态。")); }
+  catch (error) { notice(error.message); }
+  finally { armPending = false; controls(); }
+});
+
+$("release").addEventListener("click", async () => {
+  if ($("release").disabled || !window.confirm("卸力后机械臂会失去电机支撑，可能下落。请先用手稳稳托住机械臂。确认已经托稳，并立即卸力吗？")) return;
+  releasePending = true; controls(); notice("正在请求卸力，请继续托稳机械臂…");
+  try {
+    const receipt = await api("/api/release", {body:{confirm_supported:true}, timeout:15000});
+    latestCommandId = receipt.id; showReceipt(receipt); notice(text(receipt.message));
+  } catch (error) { notice("卸力结果未确认，请继续托稳机械臂：" + error.message); }
+  finally { releasePending = false; controls(); }
+});
+
+async function transcribe(file) {
+  if (!file || audioBusy) return;
+  if (!file.size || file.size > 4 * 1024 * 1024) { notice("请选择大小不超过 4 MiB 的短口令音频。"); return; }
+  audioBusy = true; controls();
+  const initialVersion = textVersion;
+  $("audioStatus").textContent = "SenseVoiceSmall 正在本机转写…";
+  try {
+    const form = new FormData(); form.append("file", file, file.name || "recording.webm");
+    const result = await api("/api/transcribe", {file:form});
+    if (typeof result.text !== "string" || !result.text.trim()) throw new Error("未识别到有效文字，请重新录音或直接输入。");
+    if (initialVersion === textVersion) { $("commandText").value = result.text; textVersion++; $("commandText").focus(); }
+    else { notice("转写期间你修改了文本，已保留当前输入。转写结果：" + result.text); }
+    $("audioStatus").textContent = "转写完成，请核对后发送。" + (typeof result.model === "string" ? "（" + result.model + "）" : "");
+  } catch (error) { $("audioStatus").textContent = "转写失败。"; notice(error.message); }
+  finally { audioBusy = false; controls(); }
+}
+$("audioFile").addEventListener("change", event => { const file = event.target.files?.[0]; event.target.value = ""; if (file) transcribe(file); });
+
+function stopTracks() { if (recordingStream) recordingStream.getTracks().forEach(track => track.stop()); recordingStream = null; clearInterval(recordingTimer); recordingTimer = null; }
+$("record").addEventListener("click", async () => {
+  if (recorder) { if (recorder.state !== "inactive") recorder.stop(); return; }
+  if (startingRecording || audioBusy || !localPage) return;
+  startingRecording = true; controls(); notice("");
+  try {
+    recordingStream = await navigator.mediaDevices.getUserMedia({audio:true});
+    if (disposed) { stopTracks(); return; }
+    const mime = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"].find(type => MediaRecorder.isTypeSupported(type));
+    const active = new MediaRecorder(recordingStream, mime ? {mimeType:mime} : undefined);
+    recorder = active; chunks = [];
+    active.ondataavailable = event => { if (event.data.size) chunks.push(event.data); };
+    active.onerror = event => { notice("录音失败：" + text(event.error?.message, "请改用上传音频或文字输入。")); stopTracks(); recorder = null; controls(); };
+    active.onstop = () => {
+      stopTracks(); recorder = null; controls();
+      const type = active.mimeType || "audio/webm";
+      const audio = new Blob(chunks, {type}); chunks = [];
+      if (!disposed) transcribe(new File([audio], type.includes("mp4") ? "recording.m4a" : "recording.webm", {type}));
+    };
+    active.start(); recordingStarted = Date.now();
+    recordingTimer = setInterval(() => {
+      const seconds = Math.floor((Date.now() - recordingStarted) / 1000);
+      $("audioStatus").textContent = "正在录音 · " + seconds + " 秒（25 秒自动结束）";
+      if (seconds >= 25 && active.state !== "inactive") active.stop();
+    }, 250);
+  } catch (error) { stopTracks(); recorder = null; notice("无法使用麦克风：" + error.message + " 可上传录音或直接输入文字。"); }
+  finally { startingRecording = false; controls(); }
+});
+
+async function heartbeat() {
+  if (disposed || !localPage || heartbeatPending) return;
+  if (!freshView()) {
+    $("heartbeatStatus").textContent = heartbeatAt ? "实时画面或设备状态未更新，已停止发送控制心跳。" : "等待实时画面和设备状态，再建立控制心跳。";
+    controls(); return;
+  }
+  heartbeatPending = true;
+  try { await api("/api/heartbeat", {body:{}, timeout:2500}); heartbeatAt = Date.now(); $("heartbeatStatus").textContent = "本机心跳已连接 · 每秒更新。控制服务将处理心跳超时。"; }
+  catch { $("heartbeatStatus").textContent = "心跳中断，设备状态需重新确认。"; }
+  finally { heartbeatPending = false; controls(); }
+}
+async function pollState() {
+  if (disposed) return;
+  try { showState(await api("/api/state", {timeout:2500})); }
+  catch { $("connection").textContent = "状态连接中断"; controls(); }
+  if (!disposed) setTimeout(pollState, 750);
+}
+function refreshCamera() { if (!disposed && state?.mode === "real") $("camera").src = "/camera.jpg?t=" + Date.now(); }
+$("camera").addEventListener("load", () => { lastFrameAt = Date.now(); controls(); $("cameraStatus").textContent = "真实固定相机画面。候选物体与坐标状态显示在下方。"; if (!disposed) setTimeout(refreshCamera, 700); });
+$("camera").addEventListener("error", () => { lastFrameAt = 0; controls(); $("cameraStatus").textContent = "暂未获取到画面，请检查摄像头连接及采集服务。"; if (!disposed) setTimeout(refreshCamera, 1500); });
+window.addEventListener("pagehide", () => {
+  disposed = true; stopTracks();
+  if (localPage && state?.mode === "real" && navigator.sendBeacon) navigator.sendBeacon("/api/pause", new Blob(["{}"], {type:"application/json"}));
+});
+if (!localPage) { $("unsupported").hidden = false; $("unsupported").textContent = "此真机调试台仅支持机械臂旁的本机浏览器。请使用 localhost 或 127.0.0.1 地址。"; }
+if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) $("audioStatus").textContent = "当前浏览器不能录音，可上传音频或输入文字。";
+controls(); pollState(); heartbeat(); setInterval(heartbeat, 1000);
+</script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+{
+  "experiment": "fixed-camera blue-block hover",
+  "date_local": "2026-11-29",
+  "robot": {
+    "model": "SO-101 follower",
+    "port": "COM11",
+    "calibration_id": "voice_arm_so101_20261129_b"
+  },
+  "target": {
+    "color": "blue",
+    "nominal_block_size_mm": 25,
+    "saved_top_site_mm": [263.83287537914913, -20.003090614471446, 6.9213734832312275]
+  },
+  "final_observation": {
+    "joint_degrees": {
+      "shoulder_pan": 4.0,
+      "shoulder_lift": -25.582417582417584,
+      "elbow_flex": 62.505494505494504,
+      "wrist_flex": 8.219780219780219,
+      "wrist_roll": 9.45054945054945,
+      "gripper_percent": 0.2050580997949419
+    },
+    "model_site_mm": [262.9758674820751, -16.987509061422845, 34.95394833419892],
+    "horizontal_error_mm": 3.134,
+    "height_above_saved_top_mm": 28.033,
+    "status": {
+      "shoulder_pan": 0,
+      "shoulder_lift": 0,
+      "elbow_flex": 0,
+      "wrist_flex": 0,
+      "wrist_roll": 0,
+      "gripper": 0
+    },
+    "voltage_v": 4.8,
+    "torque_enabled": true
+  },
+  "vision_burst": {
+    "frames": 20,
+    "mean_target_pixel": [288.59099182389934, 163.3725329068139],
+    "std_pixel": [0.11005254448657298, 0.08993376451442493],
+    "peak_to_peak_pixel": [0.44987529507938007, 0.3458214581226571],
+    "peak_to_peak_metric_upper_bound_mm": 0.851,
+    "grid_check_max_error_cells": 0.05331254166885179,
+    "grid_pitch_assumed_mm": 50,
+    "grid_check_max_error_mm": 2.666
+  },
+  "conservative_horizontal_budget_mm": 6.651,
+  "result": "coarse hover supported",
+  "acceptance": "The conservative horizontal budget is below the 12.5 mm half-width of the nominal block.",
+  "not_validated": [
+    "finger-center pixel localization at hover height",
+    "automatic descent",
+    "automatic grasp and lift",
+    "wrist-camera feedback"
+  ],
+  "events": [
+    "gripper Status=1 occurred during an earlier arm trajectory and was isolated from arm-only commands",
+    "wrist_roll reported one 4.0 V startup sample and later recovered to 4.8-4.9 V",
+    "wrist_roll Status=1 stopped the final 2-4 mm correction; later diagnostics returned Status=0"
+  ]
+}

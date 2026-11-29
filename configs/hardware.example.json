@@ -1,0 +1,29 @@
+{
+  "driver_python": "../so101_lab_new/.venv/Scripts/python.exe",
+  "serial_port": "COM10",
+  "calibration_id": "my_so101",
+  "camera_url": "http://127.0.0.1:8780/stream.mjpg",
+  "camera_status_url": "http://127.0.0.1:8780/status",
+  "commissioning_ready": false,
+  "output_dir": "outputs/real_session",
+  "pick_lift": {
+    "enabled": false,
+    "target_color": "blue",
+    "block_size_mm": 25.0,
+    "tool_observation": "fixed_camera_marker_or_wrist_camera",
+    "tool_offset_calibrated": false,
+    "height_observation_calibrated": false,
+    "hover_z_mm": null,
+    "descent_mm": null,
+    "start_at_hover": false,
+    "trial_lift_mm": 2.0,
+    "final_lift_mm": 5.0,
+    "minimum_verified_lift_mm": 3.0,
+    "hover_tolerance_mm": 4.0,
+    "maximum_visual_corrections": 3,
+    "maximum_correction_step_mm": 4.0,
+    "maximum_total_correction_mm": 10.0,
+    "maximum_descent_step_mm": 4.0,
+    "maximum_grasp_attempts": 2
+  }
+}

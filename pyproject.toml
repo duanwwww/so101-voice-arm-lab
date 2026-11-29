@@ -19,10 +19,15 @@ voice = [
     "edge-tts>=7,<8",
     "av==16.1.0",
     "sherpa-onnx==1.12.40",
+    "sherpa-onnx-core==1.12.40",
     "onnxruntime==1.32.0",
 ]
 data = [
     "pyarrow>=19,<26",
+]
+hardware = [
+    "pyserial>=3.5,<4",
+    "cv2-enumerate-cameras==1.4.0",
 ]
 
 [tool.uv]
