@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>SO-101 回合制语音抓放</title>
+  <style>
+    :root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#e9f0f4;background:#111820}
+    body{max-width:1120px;margin:auto;padding:22px} h1{margin:0 0 8px;font-size:28px}
+    .sub{color:#9fb3c2;margin-bottom:18px}.cams{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .card{background:#19232d;border:1px solid #30414e;border-radius:10px;padding:14px}
+    img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#080b0e;border-radius:6px}
+    label{display:block;color:#a9bdca;margin-bottom:6px} select,button{font:inherit;border-radius:7px;padding:10px 14px}
+    select{background:#0e151b;color:#e9f0f4;border:1px solid #435967}
+    button{border:0;background:#13a38f;color:white;font-weight:700;cursor:pointer;margin-left:8px}
+    button.stop{background:#b64b45}
+    button[disabled]{opacity:.45;cursor:not-allowed}.status{margin-top:14px;min-height:92px}
+    .phase{font-size:20px;font-weight:700;color:#59d7c2}.message{margin-top:8px;color:#d0dde5}
+    .prompt{margin:12px 0;padding:12px;border-left:4px solid #59d7c2;background:#102129;font-size:18px}
+    .axes{color:#9fb3c2;font-size:14px;margin:7px 0 14px}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0d1318;padding:10px;border-radius:6px;color:#bcd0dc}
+    @media(max-width:760px){.cams{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <h1>SO-101 回合制语音抓放</h1>
+  <div class="sub">每回合：随机摆块 → 录音 → 自动定位、抓放、验收和归位 → 再开始下一回合。</div>
+  <div class="axes">方向以机械臂底座为准：向前 = +X，向后 = −X，向左 = +Y，向右 = −Y。</div>
+  <div class="cams">
+    <section class="card"><label>固定相机</label><img id="fixed" alt="固定相机实时画面"></section>
+    <section class="card"><label>腕部相机</label><img id="wrist" alt="腕部相机实时画面"></section>
+  </div>
+  <section class="card status">
+    <div>
+      <label for="case">测试回合</label>
+      <select id="case">
+        <option value="V01">V01</option><option value="V02">V02</option>
+        <option value="V05">V05</option><option value="V06">V06</option>
+        <option value="V07">V07</option><option value="V08">V08</option>
+        <option value="V03">V03</option><option value="V04">V04</option>
+        <option value="V09">V09</option><option value="V10">V10</option>
+        <option value="C02">C02</option>
+      </select>
+      <button id="mic">开始录音</button>
+      <button class="stop" id="stop" disabled>停止后续阶段并保持</button>
+    </div>
+    <div class="prompt"><strong>请朗读：</strong><span id="prompt"></span></div>
+    <div class="phase" id="phase">连接中</div>
+    <div class="message" id="message"></div>
+    <pre id="receipt" hidden></pre>
+  </section>
+<script>
+let recorder=null,stream=null,chunks=[],busy=false;
+const $=id=>document.getElementById(id);
+const prompts={
+ V01:'把蓝色木块向前移动十毫米，然后放下。',
+ V02:'把蓝色木块向后移动一厘米，然后放下。',
+ V05:'把蓝色木块向左移动十毫米，然后放下。',
+ V06:'把蓝色木块向右移动十毫米，然后放下。',
+ V07:'把蓝色木块向前移动两厘米半，然后放下。',
+ V08:'把蓝色木块向后移动二十五毫米，然后放下。',
+ V03:'把蓝色木块向前移动五十毫米，然后放下。',
+ V04:'把蓝色木块向后移动五厘米，然后放下。',
+ V09:'把蓝色木块先向后、再向左各移动二十五毫米，最后放下。',
+ V10:'把蓝色木块先向右移动两厘米半，再向前移动二十五毫米，最后放下。',
+ C02:'第一句：把蓝色木块向前移动五。系统追问后，不要移动木块；第二句只回答：毫米。'
+};
+function updatePrompt(){$('prompt').textContent=prompts[$('case').value]||''}
+function show(s){
+  busy=!!s.busy;$('phase').textContent=s.phase;$('message').textContent=s.message||'';
+  $('mic').disabled=busy||!!s.locked;$('stop').disabled=!busy;$('case').disabled=busy;
+  if(!$('fixed').src)$('fixed').src=s.fixed_camera_url;
+  if(!$('wrist').src)$('wrist').src=s.wrist_camera_url;
+  $('receipt').hidden=!s.receipt;$('receipt').textContent=s.receipt?JSON.stringify(s.receipt,null,2):'';
+}
+async function poll(){try{const r=await fetch('/api/state',{cache:'no-store'});show(await r.json())}catch(e){$('message').textContent=e.message}}
+async function upload(blob){
+  const body=new FormData();body.append('case_id',$('case').value);body.append('audio',blob,'turn.webm');
+  const r=await fetch('/api/turn',{method:'POST',body});const data=await r.json();
+  if(!r.ok)throw new Error(data.detail||'提交失败');await poll();
+}
+$('mic').onclick=async()=>{
+  if(recorder){recorder.stop();return}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:true});chunks=[];
+    recorder=new MediaRecorder(stream);recorder.ondataavailable=e=>chunks.push(e.data);
+    recorder.onstop=async()=>{const type=recorder.mimeType;stream.getTracks().forEach(t=>t.stop());stream=recorder=null;
+      $('mic').textContent='开始录音';try{await upload(new Blob(chunks,{type}))}catch(e){$('message').textContent=e.message}};
+    recorder.start();$('mic').textContent='结束并执行';
+    setTimeout(()=>{if(recorder?.state==='recording')recorder.stop()},15000);
+  }catch(e){$('message').textContent=e.message}
+};
+$('stop').onclick=async()=>{try{const r=await fetch('/api/stop',{method:'POST'});const data=await r.json();if(!r.ok)throw new Error(data.detail||'停止失败');await poll()}catch(e){$('message').textContent=e.message}};
+$('case').onchange=updatePrompt;updatePrompt();poll();setInterval(poll,500);
+</script>
+</body>
+</html>

@@ -28,24 +28,24 @@ class V2Tests(unittest.TestCase):
         self.command_index += 1
         return self.session.command({'id': f'v2-{self.command_index}', 'op': op, **values})
 
-    def test_predicted_gap_seventeen_is_waiting_not_contact_and_recovery_resumes(self):
+    def test_predicted_gap_seventeen_shrinks_step_and_following_resumes(self):
         self.command('engage_hold')
         self.command('close_gripper')
         self.session.grip_goal = 2715
         self.session.goals['gripper'] = self.bus.goals['gripper'] = 2715
         self.bus.raw['gripper'] = 2724  # actual lag=9, next-goal gap=17
         count = len(self.bus.port_handler.sent)
-        for _ in range(5):
-            self.clock.advance(.16)
-            self.session.tick()
+        self.clock.advance(.16)
+        self.session.tick()
         self.assertEqual(self.session.state, 'CLOSING')
         self.assertIsNone(self.session.active['contact_since'])
         self.assertFalse(self.session.grip_evidence)
-        self.assertEqual(len(self.bus.port_handler.sent), count)
-        self.bus.raw['gripper'] = 2720  # lag=5, next gap=13: safe to continue
+        self.assertEqual(self.session.grip_goal, 2708)
+        self.assertEqual(len(self.bus.port_handler.sent), count + 1)
+        self.bus.raw['gripper'] = 2713  # lag=5, next gap=13: full step is safe again
         self.clock.advance(.16)
         self.session.tick()
-        self.assertEqual(self.session.grip_goal, 2707)
+        self.assertEqual(self.session.grip_goal, 2700)
         self.assertEqual(self.session.state, 'CLOSING')
         # A brief actual lag >12 must also reset if it recovers before 300ms.
         self.bus.raw['gripper'] = self.session.grip_goal + 15
@@ -57,6 +57,118 @@ class V2Tests(unittest.TestCase):
         self.session.tick()
         self.assertIsNone(self.session.active['contact_since'])
         self.assertEqual(self.session.state, 'CLOSING')
+
+    def test_low_lag_write_guard_uses_a_smaller_safe_close_step(self):
+        self.command('engage_hold')
+        self.command('close_gripper')
+        self.session.grip_goal = 2248
+        self.session.goals['gripper'] = self.bus.goals['gripper'] = 2248
+        self.session.active['floor'] = 2238
+        self.bus.raw['gripper'] = 2259  # lag=11; next 8-tick goal would have gap=19.
+        writes = len(self.bus.port_handler.sent)
+        self.clock.advance(.16)
+        self.session.tick()
+        self.assertEqual(self.session.state, 'CLOSING')
+        self.assertFalse(self.session.grip_evidence)
+        self.assertEqual(self.session.grip_goal, 2243)
+        self.assertEqual(len(self.bus.port_handler.sent), writes + 1)
+        step = [row['data'] for row in self.session.records
+                if row['kind'] == 'grip_adaptive_step'][-1]
+        self.assertEqual(step['desired_goal_raw'], 2240)
+        self.assertEqual(step['predicted_lag_raw'], 16)
+
+    def test_empty_low_lag_gripper_reaches_floor_without_false_contact(self):
+        self.command('engage_hold')
+        self.command('close_gripper')
+        self.session.grip_goal = 2248
+        self.session.goals['gripper'] = self.bus.goals['gripper'] = 2248
+        self.session.active['floor'] = 2238
+        for raw in (2259, 2254, 2249):
+            self.bus.raw['gripper'] = raw
+            self.clock.advance(.16)
+            self.session.tick()
+        self.assertEqual(self.session.state, 'PAUSED_HOLD')
+        self.assertFalse(self.session.grip_evidence)
+        self.assertEqual(self.session.grip_goal, 2238)
+        self.assertIsNone(self.session.active)
+
+    def test_verified_grip_can_tighten_ten_raw_ticks_in_small_steps(self):
+        self.command('engage_hold')
+        self.session.state = 'GRIP_HOLD'
+        self.session.grip_evidence = True
+        self.session.grip_goal = 2242
+        self.session.grip_contact_goal = 2242
+        self.session.goals['gripper'] = self.bus.goals['gripper'] = 2242
+        self.bus.raw['gripper'] = 2255
+
+        result = self.command('tighten_grip', amount_raw=10)
+        self.assertEqual(result['state'], 'TIGHTENING')
+        body_goals = {name: self.bus.goals[name] for name in v2.BODY}
+        for _ in range(8):
+            self.clock.advance(.16)
+            self.session.tick()
+            if self.session.active is None:
+                break
+
+        self.assertEqual(self.session.state, 'GRIP_HOLD')
+        self.assertEqual(self.session.grip_goal, 2232)
+        self.assertEqual({name: self.bus.goals[name] for name in v2.BODY},
+                         body_goals)
+        writes = [row['data']['raw']['gripper']
+                  for row in self.session.records
+                  if row['kind'] == 'goal_written' and
+                  row['data'].get('reason') == 'gripper_tighten']
+        self.assertEqual(writes, [2239, 2236, 2233, 2232])
+
+    def test_tightening_requires_verified_hold_and_is_capped_at_eighteen(self):
+        self.command('engage_hold')
+        with self.assertRaisesRegex(v2.SessionError, 'verified GRIP_HOLD'):
+            self.command('tighten_grip', amount_raw=10)
+        self.session.state = 'GRIP_HOLD'
+        self.session.grip_evidence = True
+        self.session.grip_contact_goal = self.session.grip_goal
+        with self.assertRaisesRegex(v2.SessionError, '1..18'):
+            self.command('tighten_grip', amount_raw=19)
+
+    def test_tightening_is_capped_at_eighteen_from_the_contact_goal(self):
+        self.command('engage_hold')
+        self.session.state = 'GRIP_HOLD'
+        self.session.grip_evidence = True
+        self.session.grip_goal = 2242
+        self.session.grip_contact_goal = 2242
+        self.session.goals['gripper'] = self.bus.goals['gripper'] = 2242
+        self.bus.raw['gripper'] = 2255
+        self.command('tighten_grip', amount_raw=10)
+        for _ in range(8):
+            self.clock.advance(.16)
+            self.session.tick()
+            if self.session.active is None:
+                break
+        with self.assertRaisesRegex(v2.SessionError, 'Cumulative.*18'):
+            self.command('tighten_grip', amount_raw=9)
+
+    def test_gripper_voltage_error_during_calibration_read_is_retried_read_only(self):
+        self.session.recover_transient_gripper_status = True
+        attempts = 0
+
+        def read_calibration():
+            nonlocal attempts
+            attempts += 1
+            if attempts == 1:
+                raise RuntimeError(
+                    "Failed to read 'Min_Position_Limit' on id_=6 after 1 tries. "
+                    "[RxPacketError] Input voltage error!")
+            return self.bus.cal
+
+        self.bus.read_calibration = read_calibration
+        result = self.command('observe')
+
+        self.assertEqual(result['state'], 'OBSERVING')
+        self.assertEqual(attempts, 2)
+        self.assertEqual(self.bus.port_handler.sent, [])
+        retries = [row for row in self.session.records
+                   if row['kind'] == 'transient_gripper_calibration_read_retry']
+        self.assertEqual(len(retries), 1)
 
     def test_adopt_is_zero_write_and_mismatched_goal_is_rejected(self):
         self.bus.torques = {n: 1 for n in v2.JOINTS}
@@ -106,6 +218,83 @@ class V2Tests(unittest.TestCase):
         self.assertEqual(self.session.state, 'OPEN_HOLD')
         result = self.command('close_gripper', max_raw=100)
         self.assertEqual(result['state'], 'CLOSING')
+
+    def test_move_relative_defaults_to_qualified_two_degree_per_second_slew(self):
+        self.command('engage_hold')
+
+        result = self.command('move_relative', dx_mm=1, dy_mm=0, dz_mm=0,
+                              path_reviewed=True)
+
+        self.assertEqual(result['active']['speed_scale'], 1.0)
+        self.assertEqual(result['active']['speed_deg_s'], 2.0)
+        np.testing.assert_allclose(
+            np.rad2deg(self.session.controller.speed[:5]), 2.0)
+        self.assertAlmostEqual(
+            float(np.rad2deg(self.session.controller.max_speed)), 2.0)
+
+        # At dt=50 ms the packet-level guard permits at most three raw ticks
+        # at the qualified 2 deg/s setting.  A four-tick write must therefore
+        # be rejected before reaching the fake transport.
+        name = v2.BODY[0]
+        before = len(self.bus.port_handler.sent)
+        with self.assertRaisesRegex(v2.SessionError, '2 degree/s slew allowance'):
+            self.session.write_goals(
+                {name: self.session.goals[name] + 4}, 'body_move', dt=.05)
+        self.assertEqual(len(self.bus.port_handler.sent), before)
+
+    def test_move_relative_double_scale_sets_four_degree_controller_and_guard(self):
+        self.command('engage_hold')
+
+        result = self.command('move_relative', dx_mm=1, dy_mm=0, dz_mm=0,
+                              path_reviewed=True, speed_scale=2.0)
+
+        self.assertEqual(result['active']['speed_scale'], 2.0)
+        self.assertEqual(result['active']['speed_deg_s'], 4.0)
+        np.testing.assert_allclose(
+            np.rad2deg(self.session.controller.speed[:5]), 4.0)
+        self.assertAlmostEqual(
+            float(np.rad2deg(self.session.controller.max_speed)), 4.0)
+
+        # The same four-tick write is legal at 4 deg/s, while a five-tick
+        # follow-up remains outside the dynamically selected slew allowance.
+        name = v2.BODY[0]
+        before = len(self.bus.port_handler.sent)
+        self.session.write_goals(
+            {name: self.session.goals[name] + 4}, 'body_move', dt=.05)
+        self.assertEqual(len(self.bus.port_handler.sent), before + 1)
+        with self.assertRaisesRegex(v2.SessionError, '4 degree/s slew allowance'):
+            self.session.write_goals(
+                {name: self.session.goals[name] + 5}, 'body_move', dt=.05)
+
+    def test_move_relative_rejects_invalid_speed_scale_without_motor_write(self):
+        self.command('engage_hold')
+        before = len(self.bus.port_handler.sent)
+
+        for value in (True, float('nan'), .99, 2.01):
+            with self.subTest(speed_scale=value):
+                with self.assertRaisesRegex(
+                        v2.SessionError, 'speed_scale must be finite in 1..2'):
+                    self.command('move_relative', dx_mm=1, dy_mm=0, dz_mm=0,
+                                 path_reviewed=True, speed_scale=value)
+                self.assertIsNone(self.session.active)
+                self.assertEqual(self.session.state, 'ENGAGED_HOLD')
+                self.assertEqual(len(self.bus.port_handler.sent), before)
+
+    def test_engage_current_pose_can_then_open_to_explicit_station_value(self):
+        self.bus.raw['gripper'] = 2200
+        self.bus.goals['gripper'] = 2200
+        engaged = self.command('engage_hold', open_raw=2328)
+        self.assertEqual(engaged['state'], 'ENGAGED_HOLD')
+        self.assertEqual(engaged['gripper_goal_raw'], 2200)
+        self.assertEqual(self.session.open_raw, 2328)
+        self.command('open_gripper', supported_object=True)
+        for _ in range(40):
+            self.clock.advance(.16)
+            self.session.tick()
+            if self.session.active is None:
+                break
+        self.assertEqual(self.session.state, 'OPEN_HOLD')
+        self.assertEqual(self.session.grip_goal, 2328)
 
     def test_first_body_command_exits_read_only_adoption(self):
         self.bus.torques = {n: 1 for n in v2.JOINTS}
@@ -161,6 +350,27 @@ class V2Tests(unittest.TestCase):
         self.assertIsNone(self.session.fault)
         self.assertEqual(self.bus.goals['gripper'], original_gripper)
         self.assertEqual({name: self.bus.goals[name] for name in v2.BODY}, target)
+
+    def test_recovery_uses_valid_feedback_when_stale_goal_is_outside_model(self):
+        self.command('engage_hold')
+        # With the fake 0..4095 calibration, raw 911 is just inside the
+        # shoulder's -100 degree model limit; the held goal 906 is outside.
+        self.bus.raw['shoulder_lift'] = 911
+        self.bus.goals['shoulder_lift'] = 906
+        self.session.goals['shoulder_lift'] = 906
+        target = {name: self.bus.goals[name] for name in v2.BODY}
+        target['shoulder_lift'] = 911
+
+        result = self.command(
+            'recover_known_body_hold', target_goals=target,
+            path_reviewed=True, known_safe_reference=True,
+            reference='fresh feedback inside model boundary')
+
+        self.assertEqual(result['state'], 'BODY_MOVING')
+        validation = [row['data'] for row in self.session.records
+                      if row['kind'] == 'known_hold_recovery_validated'][-1]
+        self.assertEqual(validation['interpolation_start'],
+                         'fresh_encoder_feedback')
 
     def test_arm_only_mode_isolates_gripper_status_and_refuses_gripper_goals(self):
         self.session.finish()

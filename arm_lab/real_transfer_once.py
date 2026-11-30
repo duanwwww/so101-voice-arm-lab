@@ -51,11 +51,64 @@ class BlueObservation:
     truncated: bool
 
 
-def observe_single_blue(bgr: np.ndarray) -> BlueObservation:
+def observe_single_blue(
+        bgr: np.ndarray, *,
+        workspace_roi: tuple[int, int, int, int] | None = None,
+        select_largest: bool = False,
+        allow_missing: bool = False,
+) -> BlueObservation | None:
     if not isinstance(bgr, np.ndarray) or bgr.dtype != np.uint8 or bgr.ndim != 3 or bgr.shape[2] != 3:
         raise ValueError("Expected uint8 BGR frame")
-    scene = detect(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), {}, colors=["blue"])
+    scene = detect(cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB), {}, colors=["blue"],
+                   workspace_roi=workspace_roi)
     objects = scene.get("objects", [])
+    if not select_largest and len(objects) > 1:
+        # Fixed-camera recordings can contain a thin blue glint along the
+        # image border (the real failure wandered across x=20..55,
+        # y=469..480 while the cube stayed at x=272..292, y=156..182).
+        # A border component cannot support the calibrated top-face mapping.
+        # Discard it only when at least one interior candidate remains; two
+        # plausible interior blue objects are still deliberately ambiguous.
+        frame_h, frame_w = bgr.shape[:2]
+        edge_margin_px = 8
+        interior = []
+        for obj in objects:
+            x, y, width, height = (int(value) for value in obj["box"])
+            if (x >= edge_margin_px and y >= edge_margin_px and
+                    x + width <= frame_w - edge_margin_px and
+                    y + height <= frame_h - edge_margin_px):
+                interior.append(obj)
+        if interior:
+            objects = interior
+    if select_largest and objects:
+        # Wrist-camera mode: the fixed ROI already limits the search to the
+        # gripper workspace.  Reflections can split one block into several
+        # components, so candidate count is not an error here.
+        objects = sorted(
+            objects,
+            key=lambda obj: int(obj["box"][2]) * int(obj["box"][3]),
+            reverse=True,
+        )[:1]
+    elif len(objects) > 1:
+        # Reflections along the white gripper occasionally produce a tiny,
+        # thin blue component (the recorded failure was 18x4 px beside a
+        # 91x86 px block).  Preserve the one-block contract while ignoring
+        # only clearly subordinate colour specks; two plausible blocks remain
+        # ambiguous and are still rejected.
+        ranked = sorted(
+            objects,
+            key=lambda obj: int(obj["box"][2]) * int(obj["box"][3]),
+            reverse=True,
+        )
+        largest_area = int(ranked[0]["box"][2]) * int(ranked[0]["box"][3])
+        second_area = int(ranked[1]["box"][2]) * int(ranked[1]["box"][3])
+        second_width = int(ranked[1]["box"][2])
+        second_height = int(ranked[1]["box"][3])
+        if (second_area < .15 * largest_area and
+                max(second_width, second_height) <= 20):
+            objects = ranked[:1]
+    if not objects and allow_missing:
+        return None
     if len(objects) != 1:
         raise ValueError(f"Expected exactly one blue candidate, observed {len(objects)}")
     obj = objects[0]
@@ -67,6 +120,100 @@ def observe_single_blue(bgr: np.ndarray) -> BlueObservation:
     truncated = x <= 0 or y <= 0 or x + width >= frame_w or y + height >= frame_h
     center = tuple(float(v) for v in obj["pixel"])
     return BlueObservation(center, box, width * height, truncated)
+
+
+def square_angle_delta_deg(value: float, reference: float = 0.0) -> float:
+    """Signed image-plane angle modulo a square's 90-degree symmetry."""
+    if not all(math.isfinite(float(item)) for item in (value, reference)):
+        raise ValueError("Square angles must be finite")
+    return float((float(value) - float(reference) + 45.0) % 90.0 - 45.0)
+
+
+def observe_blue_square_orientation(
+        bgr: np.ndarray, *,
+        workspace_roi: tuple[int, int, int, int] | None = None,
+) -> float | None:
+    """Return the largest nearby blue component's edge angle in [-45, 45).
+
+    The angle is measured in the wrist image and intentionally ignores 90
+    degree rotations: the target is a square block, so either opposite edge
+    pair is a valid parallel-jaw grasp.  Missing/occluded blue returns None.
+    """
+    observation = observe_single_blue(
+        bgr, workspace_roi=workspace_roi,
+        select_largest=True, allow_missing=True)
+    if observation is None:
+        return None
+    x, y, width, height = observation.box_xywh
+    hsv = cv2.cvtColor(bgr, cv2.COLOR_BGR2HSV)
+    blue = cv2.inRange(hsv, (95, 95, 50), (130, 255, 255))
+    crop = blue[y:y + height, x:x + width]
+    contours, _ = cv2.findContours(
+        crop, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+    if not contours:
+        return None
+    contour = max(contours, key=cv2.contourArea)
+    rectangle = cv2.minAreaRect(contour)
+    side_a, side_b = map(float, rectangle[1])
+    if min(side_a, side_b) < 10.0 or cv2.contourArea(contour) < 100.0:
+        return None
+    corners = cv2.boxPoints(rectangle)
+    edges = np.roll(corners, -1, axis=0) - corners
+    angles = [square_angle_delta_deg(
+        math.degrees(math.atan2(float(edge[1]), float(edge[0]))))
+        for edge in edges]
+    return float(np.median(np.asarray(angles, dtype=float)))
+
+
+def observe_table_grid_roll(
+        bgr: np.ndarray, *,
+        workspace_roi: tuple[int, int, int, int] = (0, 0, 520, 190),
+) -> float | None:
+    """Estimate wrist-camera roll from the tabletop grid, modulo 90 degrees.
+
+    The wrist camera is rigidly attached to the gripper, so the paper's two
+    orthogonal grid families are a direct observation of gripper roll.  This is
+    deliberately independent of the blue block outline: at an oblique view a
+    cube's visible top and side faces form a pentagon and ``minAreaRect`` can
+    select the wrong edge family while still reporting an angle near zero.
+    """
+    if not isinstance(bgr, np.ndarray) or bgr.ndim != 3 or bgr.shape[2] != 3:
+        raise ValueError("Grid-roll observation needs one BGR frame")
+    x0, y0, x1, y1 = map(int, workspace_roi)
+    height, width = bgr.shape[:2]
+    if not (0 <= x0 < x1 <= width and 0 <= y0 < y1 <= height):
+        raise ValueError("Grid-roll ROI lies outside the frame")
+    gray = cv2.cvtColor(bgr[y0:y1, x0:x1], cv2.COLOR_BGR2GRAY)
+    edges = cv2.Canny(gray, 40, 120)
+    lines = cv2.HoughLinesP(
+        edges, 1, np.pi / 360.0, threshold=45,
+        minLineLength=60, maxLineGap=12)
+    if lines is None:
+        return None
+
+    # A fourth-angle circular mean has a 90 degree period, so horizontal and
+    # vertical grid lines contribute to the same roll estimate.  Line length
+    # weights the stable paper grid above short texture and block edges.
+    vector = 0j
+    total_weight = 0.0
+    accepted = 0
+    for x_start, y_start, x_end, y_end in lines[:, 0]:
+        dx = float(x_end - x_start)
+        dy = float(y_end - y_start)
+        length = math.hypot(dx, dy)
+        if length < 80.0:
+            continue
+        angle = math.degrees(math.atan2(dy, dx))
+        folded = square_angle_delta_deg(angle)
+        vector += length * np.exp(1j * math.radians(4.0 * folded))
+        total_weight += length
+        accepted += 1
+    if accepted < 4 or total_weight <= 0:
+        return None
+    concentration = abs(vector) / total_weight
+    if concentration < 0.18:
+        return None
+    return float(math.degrees(math.atan2(vector.imag, vector.real)) / 4.0)
 
 
 def stable_reference_gate(observations: Iterable[BlueObservation], reference: BlueObservation,

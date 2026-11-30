@@ -29,14 +29,84 @@ def register_paper(reference, current, plane, box):
             continue
         point=cross(gray,seed,mask)
         if point is not None:
-            (fit if i<len(plane['fit_crossings_frame0']) else check).append((point,grid[i]))
+            (fit if i<len(plane['fit_crossings_frame0']) else check).append(
+                (point,grid[i]))
+    if min(len(fit),len(check))>=7:
+        H,_=cv2.findHomography(
+            np.array([r[0] for r in fit]),np.array([r[1] for r in fit]),0)
+        if H is None:
+            raise ValueError('Placement grid homography could not be fitted')
+        check_err=np.linalg.norm(
+            project([r[0] for r in check],H)-[r[1] for r in check],axis=1)
+        if np.max(check_err)>.08:
+            raise ValueError('Placement grid has moved or tracking is ambiguous')
+        return H,{'checks':len(check),'max_error_grid':float(check_err.max()),
+                  'mode':'strict_labelled_crossings'}
+
+    # A DirectShow reconnect can alter crop/rotation enough that every
+    # labelled point leaves the original 12 px optical-flow identity band.
+    # Blindly widening that band is unsafe on a periodic grid.  Use the unique
+    # hand-drawn marker on the paper's right side for one affine ECC seed, then
+    # retain the original labelled-crossing fit and independent check gates.
+    frame_h,frame_w=reference.shape
+    roi=np.zeros_like(reference,np.uint8)
+    roi[round(.083*frame_h):round(.875*frame_h),
+        round(.578*frame_w):round(.906*frame_w)]=255
+    warp=np.eye(2,3,dtype=np.float32)
+    criteria=(cv2.TERM_CRITERIA_EPS|cv2.TERM_CRITERIA_COUNT,300,1e-6)
+    try:
+        correlation,warp=cv2.findTransformECC(
+            reference,gray,warp,cv2.MOTION_AFFINE,criteria,
+            inputMask=roi,gaussFiltSize=5)
+    except cv2.error as exc:
+        raise ValueError('ECC paper registration failed') from exc
+    affine=warp[:,:2].astype(float)
+    singular=np.linalg.svd(affine,compute_uv=False)
+    if (correlation<.98 or np.linalg.det(affine)<=0 or
+            np.any(singular<.94) or np.any(singular>1.08)):
+        raise ValueError('ECC paper registration failed geometry checks')
+    seed_h=np.vstack([warp,[0.,0.,1.]])
+    seeds=project(ref_uv[:,0],seed_h)
+
+    adjacent=[]
+    for i in range(len(grid)):
+        for j in range(i+1,len(grid)):
+            delta=np.abs(grid[i]-grid[j])
+            if (np.isclose(delta.sum(),1.) and
+                    (np.isclose(delta[0],0.) or np.isclose(delta[1],0.))):
+                adjacent.append(float(np.linalg.norm(ref_uv[i,0]-ref_uv[j,0])))
+    if not adjacent:
+        raise ValueError('Labelled grid has no adjacent pitch reference')
+    minimum_pitch=min(adjacent)
+    maximum_shift=float(np.linalg.norm(seeds-ref_uv[:,0],axis=1).max())
+    if maximum_shift>=.85*minimum_pitch:
+        raise ValueError('ECC shift approaches one grid pitch')
+
+    fit=[];check=[]
+    for i,seed in enumerate(seeds):
+        u,v=seed
+        if not (16<=u<frame_w-16 and 16<=v<frame_h-16):
+            continue
+        point=cross(gray,seed,mask)
+        if point is not None:
+            (fit if i<len(plane['fit_crossings_frame0']) else check).append(
+                (point,grid[i]))
     if min(len(fit),len(check))<7:
-        raise ValueError('Insufficient registration points in this placement')
-    H,_=cv2.findHomography(np.array([r[0] for r in fit]),np.array([r[1] for r in fit]),0)
-    check_err=np.linalg.norm(project([r[0] for r in check],H)-[r[1] for r in check],axis=1)
+        raise ValueError('Insufficient registration points after ECC fallback')
+    H,_=cv2.findHomography(
+        np.array([r[0] for r in fit]),np.array([r[1] for r in fit]),0)
+    if H is None:
+        raise ValueError('ECC-seeded grid homography could not be fitted')
+    check_err=np.linalg.norm(
+        project([r[0] for r in check],H)-[r[1] for r in check],axis=1)
     if np.max(check_err)>.08:
         raise ValueError('Placement grid has moved or tracking is ambiguous')
-    return H,{'checks':len(check),'max_error_grid':float(check_err.max())}
+    return H,{'mode':'ecc_affine_fallback',
+              'correlation':float(correlation),'fit':len(fit),
+              'checks':len(check),'max_error_grid':float(check_err.max()),
+              'affine_reference_to_current':warp.tolist(),
+              'maximum_seed_shift_px':maximum_shift,
+              'minimum_grid_pitch_px':float(minimum_pitch)}
 
 
 def top_center(image, box):

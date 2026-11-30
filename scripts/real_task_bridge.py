@@ -39,6 +39,8 @@ from control import RealController, TrackingError
 
 BODY = tuple(JOINTS[:5])
 TICKS_PER_DEG = 4095 / 360
+BASE_BODY_SPEED_DEG_S = 2.0
+MAX_BODY_SPEED_SCALE = 2.0
 
 
 class SessionError(RuntimeError):
@@ -140,9 +142,14 @@ class HoldSession:
         # New goals remain slew-limited; the wider feedback bound prevents that
         # known elastic gap from being mistaken for a new runaway command.
         self.body_tracking_limit_deg = 8.0
+        # Cartesian requests may opt into at most twice the qualified course
+        # speed.  This value is also consumed by the packet-level slew guard,
+        # so increasing controller speed cannot silently bypass that guard.
+        self.body_speed_deg_s = BASE_BODY_SPEED_DEG_S
         self.open_raw = None
         self.grip_goal = None
         self.grip_evidence = False
+        self.grip_contact_goal = None
         self.first_lift_done = False
         self.pause_hold_used = False
         self.resumable_body_state = None
@@ -196,7 +203,26 @@ class HoldSession:
             return
         if not self.bus.port_handler.is_open:
             self.bus.connect()
-        actual_cal = self.bus.read_calibration()
+        actual_cal = None
+        for attempt in range(1, 4):
+            try:
+                actual_cal = self.bus.read_calibration()
+                break
+            except Exception as exc:
+                message = str(exc)
+                transient_gripper_voltage = (
+                    self.recover_transient_gripper_status and
+                    'Input voltage error' in message and
+                    ('id_=6' in message or 'id=6' in message))
+                if not transient_gripper_voltage or attempt == 3:
+                    raise
+                self.record('transient_gripper_calibration_read_retry', {
+                    'attempt': attempt,
+                    'error': message,
+                    'read_only_retry': True,
+                })
+                time.sleep(.1)
+        assert actual_cal is not None
         if calibration_dict(actual_cal) != calibration_dict(self.cal):
             self.hard_fault('Device calibration differs from local None.json')
             raise SessionError(self.fault)
@@ -319,8 +345,11 @@ class HoldSession:
             if name in BODY and self.body_start is not None:
                 if abs(value - self.body_start[name]) > math.ceil(self.body_budget_deg * TICKS_PER_DEG):
                     raise SessionError(f'Body session budget exceeds {self.body_budget_deg:g} degrees')
-                if reason == 'body_move' and abs(value - self.goals[name]) > math.ceil(2 * TICKS_PER_DEG * min(dt, .05)) + 1:
-                    raise SessionError('Body command exceeds 2 degree/s slew allowance')
+                allowance = math.ceil(
+                    self.body_speed_deg_s * TICKS_PER_DEG * min(dt, .05)) + 1
+                if reason == 'body_move' and abs(value - self.goals[name]) > allowance:
+                    raise SessionError(
+                        f'Body command exceeds {self.body_speed_deg_s:g} degree/s slew allowance')
             if name == 'gripper' and reason != 'engage_seed':
                 if reason == 'gripper_open':
                     in_range = cal.range_min <= value <= self.open_raw and value >= self.grip_goal
@@ -488,12 +517,19 @@ class HoldSession:
         return points
 
     def start_body(self, points, final_state, static_bias_raw=None, *,
-                   strict_endpoint_mm=None, strict_horizontal_z_mm=None):
+                   strict_endpoint_mm=None, strict_horizontal_z_mm=None,
+                   speed_scale=1.0):
         for name, value in (('strict_endpoint_mm', strict_endpoint_mm),
                             ('strict_horizontal_z_mm', strict_horizontal_z_mm)):
             if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
                                       or not math.isfinite(value) or value <= 0):
                 raise SessionError(f'{name} must be a positive finite millimetre tolerance')
+        if (isinstance(speed_scale, bool) or
+                not isinstance(speed_scale, (int, float)) or
+                not math.isfinite(speed_scale) or
+                not 1.0 <= float(speed_scale) <= MAX_BODY_SPEED_SCALE):
+            raise SessionError(
+                f'speed_scale must be finite in 1..{MAX_BODY_SPEED_SCALE:g}')
         if static_bias_raw is not None and self.static_compensation_blocked:
             raise SessionError('Static compensation blocked after a measured nonresponding joint; no accumulated retry')
         q = self.q_from_raw(self.actual['raw'])
@@ -503,7 +539,11 @@ class HoldSession:
         command_raw = dict(self.actual['raw'])
         command_raw.update({name: self.goals[name] for name in BODY})
         command_q = self.q_from_raw(command_raw)
-        controller = RealController(self.arm, q, speed=2, max_speed=2, tracking_limit=8,
+        self.body_speed_deg_s = BASE_BODY_SPEED_DEG_S * float(speed_scale)
+        controller = RealController(self.arm, q,
+                                    speed=self.body_speed_deg_s,
+                                    max_speed=self.body_speed_deg_s,
+                                    tracking_limit=8,
                                     stall_error=6, timeout=3.0)
         controller.command[:5] = command_q[:5]
         physical_points = [np.asarray(point, dtype=float).copy() for point in points]
@@ -532,6 +572,8 @@ class HoldSession:
                        'final_state': final_state, 'settle_since': None, 'started': self.clock(),
                        'strict_endpoint_mm': strict_endpoint_mm,
                        'strict_horizontal_z_mm': strict_horizontal_z_mm,
+                       'speed_scale': float(speed_scale),
+                       'speed_deg_s': self.body_speed_deg_s,
                        'measured_stable_since': None, 'measured_stable_raw': None,
                        'waypoint_start_raw': {n: self.actual['raw'][n] for n in BODY},
                        'waypoint_start_goals': {n: self.goals[n] for n in BODY},
@@ -742,8 +784,17 @@ class HoldSession:
                 self.body_start = {n: seed[n] for n in BODY}
                 self.body_start_q = q.copy()
                 self.body_history = [dict(self.body_start)]
-                self.open_raw = seed['gripper']
+                requested_open = request.get('open_raw', seed['gripper'])
+                if (isinstance(requested_open, bool) or
+                        not isinstance(requested_open, int) or
+                        not seed['gripper'] <= requested_open <= self.cal['gripper'].range_max):
+                    raise SessionError(
+                        'engage_hold open_raw must be a calibrated integer >= current gripper position')
+                self.open_raw = requested_open
                 self.grip_goal = self.open_raw
+                # Torque is enabled against the measured seed.  The wider
+                # opening is reached only by a later explicit open command.
+                self.grip_goal = seed['gripper']
                 self.torque(1)
                 self.state = 'ENGAGED_HOLD'
             elif op == 'close_gripper':
@@ -754,11 +805,44 @@ class HoldSession:
                 maximum = request.get('max_raw', 600)
                 if isinstance(maximum, bool) or not isinstance(maximum, int) or not 0 < maximum <= 600:
                     raise SessionError('max_raw must be an integer in 1..600')
-                self.active = {'kind': 'closing', 'floor': max(2187, self.cal['gripper'].range_min, self.open_raw - maximum),
-                               'contact_since': None}
+                self.active = {
+                    'kind': 'closing',
+                    'floor': max(2187, self.cal['gripper'].range_min,
+                                 self.open_raw - maximum),
+                    'contact_since': None,
+                }
+                self.grip_evidence = False
+                self.grip_contact_goal = None
                 self.grasp_start_q = self.validate_pose(self.actual['raw']).copy()
                 self.adoption_observe_only = False
                 self.state = 'CLOSING'
+            elif op == 'tighten_grip':
+                if self.arm_only_ignore_gripper_status:
+                    raise SessionError('Arm-only isolation mode never writes gripper goals')
+                if (not self.armed or self.active or self.state != 'GRIP_HOLD' or
+                        not self.grip_evidence):
+                    raise SessionError('Bounded tightening requires an idle verified GRIP_HOLD')
+                amount = request.get('amount_raw')
+                if (isinstance(amount, bool) or not isinstance(amount, int) or
+                        not 1 <= amount <= 18):
+                    raise SessionError('amount_raw must be an integer in 1..18')
+                target = max(2187, self.cal['gripper'].range_min,
+                             self.grip_goal - amount)
+                if self.grip_contact_goal is None:
+                    raise SessionError('Verified grip has no contact-goal baseline')
+                if self.grip_contact_goal - target > 18:
+                    raise SessionError('Cumulative bounded tightening exceeds 18 raw')
+                if target >= self.grip_goal:
+                    raise SessionError('No bounded tightening range remains')
+                self.active = {'kind': 'tightening', 'target': target,
+                               'start_goal': self.grip_goal}
+                self.adoption_observe_only = False
+                self.state = 'TIGHTENING'
+                self.record('grip_tighten_started', {
+                    'start_goal_raw': self.grip_goal,
+                    'target_goal_raw': target,
+                    'amount_raw': self.grip_goal-target,
+                })
             elif op == 'move_relative':
                 if not self.armed or self.active or self.state not in ('ENGAGED_HOLD', 'OPEN_HOLD',
                                                                        'GRIP_HOLD', 'LIFTED_HOLD'):
@@ -772,6 +856,13 @@ class HoldSession:
                     raise SessionError('Downward movement requires visual_clearance_verified=true')
                 strict_endpoint = request.get('strict_endpoint_mm')
                 strict_z = request.get('strict_horizontal_z_mm')
+                speed_scale = request.get('speed_scale', 1.0)
+                if (isinstance(speed_scale, bool) or
+                        not isinstance(speed_scale, (int, float)) or
+                        not math.isfinite(speed_scale) or
+                        not 1.0 <= float(speed_scale) <= MAX_BODY_SPEED_SCALE):
+                    raise SessionError(
+                        f'speed_scale must be finite in 1..{MAX_BODY_SPEED_SCALE:g}')
                 for name, value in (('strict_endpoint_mm', strict_endpoint),
                                     ('strict_horizontal_z_mm', strict_z)):
                     if value is not None and (isinstance(value, bool) or not isinstance(value, (int, float))
@@ -792,7 +883,8 @@ class HoldSession:
                 horizontal = dz == 0 and (request.get('dx_mm', 0.0) != 0 or request.get('dy_mm', 0.0) != 0)
                 self.start_body(points, self.state, static_bias_raw=bias,
                                 strict_endpoint_mm=strict_endpoint,
-                                strict_horizontal_z_mm=strict_z if horizontal else None)
+                                strict_horizontal_z_mm=strict_z if horizontal else None,
+                                speed_scale=float(speed_scale))
             elif op == 'recover_known_body_hold':
                 if not self.armed or self.active or self.state != 'ENGAGED_HOLD':
                     raise SessionError('Known-hold recovery requires idle ENGAGED_HOLD')
@@ -811,8 +903,14 @@ class HoldSession:
                 raw = dict(self.actual['raw'])
                 raw.update(target)
                 target_q = self.validate_pose(raw)
-                current_q = self.q_from_raw({**self.actual['raw'],
-                                             **{name: self.goals[name] for name in BODY}})
+                # Validate the physical recovery from fresh encoder feedback.
+                # A loaded joint's existing hold goal can sit a few raw ticks
+                # beyond the model intersection while the measured arm is
+                # still valid.  Treating that stale command as the physical
+                # path origin made an inward recovery impossible by
+                # construction.  Goal writes remain bounded by the ordinary
+                # controller slew and the 10-degree recovery request limit.
+                current_q = self.validate_pose(self.actual['raw'])
                 for alpha in np.linspace(0, 1, 21):
                     q = current_q + alpha * (target_q - current_q)
                     if np.any(q < self.arm.limits[:, 0]) or np.any(q > self.arm.limits[:, 1]):
@@ -821,6 +919,7 @@ class HoldSession:
                 self.record('known_hold_recovery_validated', {
                     'target_goals': target, 'samples': 21,
                     'gripper_goal_unchanged': self.grip_goal,
+                    'interpolation_start': 'fresh_encoder_feedback',
                     'physical_path_source': request.get('reference')})
                 self.start_body([target_q], 'ENGAGED_HOLD')
             elif op == 'lift':
@@ -887,6 +986,7 @@ class HoldSession:
                         action['contact_since'] = now
                     elif now - action['contact_since'] >= .3:
                         self.grip_evidence = True
+                        self.grip_contact_goal = self.grip_goal
                         self.active, self.state = None, 'GRIP_HOLD'
                         self.record('grip_hold', {'lag_raw': lag, 'goal_raw': self.grip_goal,
                                                   'note': 'Encoder lag is only contact evidence; camera/operator must confirm object capture'})
@@ -894,13 +994,48 @@ class HoldSession:
                     # A short servo following lag is not contact. Any recovery
                     # to <=12 resets the 300ms continuous-contact requirement.
                     action['contact_since'] = None
-                    if self.actual['raw']['gripper'] - candidate > 16:
-                        pass  # Wait for following; do not start/retain a contact timer.
-                    elif candidate == self.grip_goal:
+                    # Ordinary empty-gripper stiction can leave 10--12 raw
+                    # ticks of lag.  It is not contact.  If the normal 8-tick
+                    # step would exceed the 16-tick write guard, shorten only
+                    # this step so closing can continue without a large jump.
+                    safe_candidate = max(
+                        candidate, self.actual['raw']['gripper'] - 16)
+                    if safe_candidate == self.grip_goal and candidate == self.grip_goal:
                         self.active, self.state = None, 'PAUSED_HOLD'
                         self.record('grip_paused', {'reason': 'Closing budget reached without contact evidence'})
-                    elif now - self.last_gripper_write >= .15:
-                        self.write_goals({'gripper': candidate}, 'gripper_close')
+                    elif (safe_candidate < self.grip_goal and
+                          now - self.last_gripper_write >= .15):
+                        self.write_goals({'gripper': safe_candidate}, 'gripper_close')
+                        self.record('grip_adaptive_step', {
+                            'goal_raw': safe_candidate,
+                            'desired_goal_raw': candidate,
+                            'predicted_lag_raw':
+                                self.actual['raw']['gripper'] - safe_candidate,
+                        })
+            elif kind == 'tightening':
+                lag = self.actual['raw']['gripper'] - self.grip_goal
+                if abs(lag) > 28:
+                    self.active, self.state = None, 'PAUSED_HOLD'
+                    self.record('grip_paused', {
+                        'reason': 'Bounded tightening exceeded 28 raw following lag',
+                        'lag_raw': lag, 'goal_unchanged': self.grip_goal})
+                elif self.grip_goal <= action['target']:
+                    self.active, self.state = None, 'GRIP_HOLD'
+                    self.record('grip_tighten_completed', {
+                        'start_goal_raw': action['start_goal'],
+                        'goal_raw': self.grip_goal,
+                        'actual_raw': self.actual['raw']['gripper'],
+                        'lag_raw': lag,
+                    })
+                elif now - self.last_gripper_write >= .15:
+                    candidate = max(action['target'], self.grip_goal - 3)
+                    if self.actual['raw']['gripper'] - candidate > 28:
+                        self.active, self.state = None, 'PAUSED_HOLD'
+                        self.record('grip_paused', {
+                            'reason': 'Next tightening step exceeds 28 raw following lag',
+                            'goal_unchanged': self.grip_goal})
+                    else:
+                        self.write_goals({'gripper': candidate}, 'gripper_tighten')
             elif kind == 'opening':
                 if abs(self.actual['raw']['gripper'] - self.grip_goal) > 24:
                     self.active, self.state = None, 'PAUSED_HOLD'
