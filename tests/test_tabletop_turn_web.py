@@ -108,6 +108,58 @@ class TabletopTurnWebTests(unittest.TestCase):
                 self.assertFalse(state["locked"])
                 self.assertEqual(state["phase"], "stopped")
 
+    def test_motion_hold_and_unknown_result_block_next_turn(self):
+        for flags in ({"motion_hold_reason": "measured endpoint not reached"},
+                      {"motion_unknown": True}):
+            with self.subTest(flags=flags), TemporaryDirectory() as temporary:
+                calls = []
+
+                def executor(*args):
+                    calls.append(args)
+                    return {"status": "stopped", "cleanup": {"attempted": False},
+                            **flags}
+
+                with TestClient(create_app(executor=executor,
+                                           output_root=Path(temporary))) as client:
+                    response = client.post(
+                        "/api/turn", data={"case_id": "V01"},
+                        files={"audio": ("x", b"a", "audio/webm")})
+                    self.assertEqual(response.status_code, 202)
+                    deadline = time.monotonic() + 2
+                    while time.monotonic() < deadline:
+                        state = client.get("/api/state").json()
+                        if not state["busy"]:
+                            break
+                        time.sleep(.01)
+                    self.assertTrue(state["locked"])
+                    next_turn = client.post(
+                        "/api/turn", data={"case_id": "V01"},
+                        files={"audio": ("x", b"a", "audio/webm")})
+                    self.assertEqual(next_turn.status_code, 409)
+                    self.assertEqual(len(calls), 1)
+
+    def test_unverified_result_keeps_its_message_and_only_reopens_after_release_and_return(self):
+        for returned in (True, False):
+            with self.subTest(returned=returned), TemporaryDirectory() as temporary:
+                def executor(*args):
+                    return {"status": "unverified", "execution_completed": True,
+                            "task_success_verified": False, "release_verified": True,
+                            "returned_to_standby": returned,
+                            "message": "缺少独立离桌证据"}
+                with TestClient(create_app(executor=executor,
+                                           output_root=Path(temporary))) as client:
+                    client.post("/api/turn", data={"case_id": "V01"},
+                                files={"audio": ("x", b"a", "audio/webm")})
+                    deadline = time.monotonic()+2
+                    while time.monotonic() < deadline:
+                        state = client.get("/api/state").json()
+                        if not state["busy"]:
+                            break
+                        time.sleep(.01)
+                    self.assertEqual(state["phase"], "unverified")
+                    self.assertEqual(state["message"], "缺少独立离桌证据")
+                    self.assertEqual(state["locked"], not returned)
+
     def test_receipt_and_failure_persistence_errors_cannot_leave_busy(self):
         original = turn_web._write_json
         calls = 0
@@ -137,6 +189,33 @@ class TabletopTurnWebTests(unittest.TestCase):
                 self.assertFalse(state["locked"])
                 self.assertEqual(state["phase"], "stopped")
                 self.assertIn("persistence_error", state["receipt"])
+
+    def test_failed_receipt_persistence_cannot_clear_a_physical_stop(self):
+        for flags in ({"motion_hold_reason": "lost grip evidence"}, {"motion_unknown": True}):
+            with self.subTest(flags=flags), TemporaryDirectory() as temporary:
+                original = turn_web._write_json
+                def write_request_only(path, value):
+                    if path.name != "request.json":
+                        raise OSError("disk unavailable after execution")
+                    original(path, value)
+                with TestClient(create_app(
+                        executor=lambda *args: {"status": "stopped", **flags},
+                        output_root=Path(temporary))) as client:
+                    with patch.object(turn_web, "_write_json", side_effect=write_request_only):
+                        client.post("/api/turn", data={"case_id": "V01"},
+                                    files={"audio": ("x", b"a", "audio/webm")})
+                        deadline = time.monotonic()+2
+                        while time.monotonic() < deadline:
+                            state = client.get("/api/state").json()
+                            if not state["busy"]:
+                                break
+                            time.sleep(.01)
+                    self.assertTrue(state["locked"])
+                    for key, value in flags.items():
+                        self.assertEqual(state["receipt"][key], value)
+                    self.assertEqual(client.post(
+                        "/api/turn", data={"case_id": "V01"},
+                        files={"audio": ("x", b"a", "audio/webm")}).status_code, 409)
 
     def test_late_progress_from_finished_turn_is_ignored(self):
         callbacks = []

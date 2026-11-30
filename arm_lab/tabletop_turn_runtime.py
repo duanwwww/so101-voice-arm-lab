@@ -30,6 +30,9 @@ from arm_lab.real_transfer_once import (BlueObservation, encoder_fk_mm,
                                         stable_reference_gate)
 from arm_lab.real_vision import CameraSource
 from arm_lab.tabletop_mapping import TabletopMapper, TabletopMappingError
+from arm_lab.tabletop_evidence import assess_wrist_evidence
+from arm_lab.tabletop_outcome import (evaluate_tabletop_outcome,
+                                     tool_targets_from_locked_objects)
 from arm_lab.turn_task import (TURN_TASK_PROMPT, normalize_plan,
                                normalized_waypoints, planning_payload)
 from scripts.run_real_transfer_once import BridgeClient, Journal
@@ -100,7 +103,8 @@ WRIST_URL = "http://127.0.0.1:8780/stream.mjpg"
 # Only inspect the gripper workspace.  This excludes the blue room divider at
 # the right while retaining every block position observed in successful runs.
 WRIST_BLUE_ROI = (100, 40, 520, 479)
-PRECLOSE_WRIST = ROOT / "outputs/hardware/20261130/pre-close-wrist.jpg"
+PRECLOSE_WRIST = (ROOT / "results/offline_tabletop_repair_20261130/fixtures/"
+                  "pre-close-wrist.jpg")
 GRIPPED_WRIST = (ROOT / "results/real_voice_e2e_20261130/left10-run-02/frames/"
                  "grip-verified-2.jpg")
 
@@ -182,10 +186,15 @@ class TabletopTurnRuntime:
         self.motion_index = 0
         self.capture_index = 0
         self.motion_unknown = False
+        self.motion_hold_reason: str | None = None
+        self.hold_adopted = False
         self.cancel_requested = False
         self.last_transcript = ""
         self.holding_object = False
         self.grip_visual_confirmed = False
+        # FK rise and a wrist reference match are not independent lift metrology.
+        # Remains false until a calibrated external height observation exists.
+        self.independent_lift_verified = False
         self.initial_object_xy: np.ndarray | None = None
         self.grasp_target_xy: np.ndarray | None = None
         self.locked_waypoints: list[list[float]] = []
@@ -205,7 +214,7 @@ class TabletopTurnRuntime:
         try:
             for index in range(count):
                 frame = source.read().bgr
-                path = self.output / f"{self.capture_index:03d}-{label}-{index + 1}.jpg"
+                path = self.output / f"{self.capture_index:03d}-{label}-{index + 1}.png"
                 if not cv2.imwrite(str(path), frame):
                     raise OSError(f"无法保存相机证据：{path}")
                 frames.append(frame)
@@ -240,25 +249,26 @@ class TabletopTurnRuntime:
         grid_roll_candidates = [observe_table_grid_roll(frame) for frame in frames]
         observations = [row for row in candidates if row is not None]
         if not observations:
-            result = {
+            result: dict[str, Any] = {
                 "visible": False,
                 "observed_frames": 0,
                 "total_frames": len(frames),
                 "status": "occluded_or_not_detected",
             }
-            self.event("wrist_observation", label=label, result=result)
-            return result
-        center = np.median(np.asarray([row.center_px for row in observations]), axis=0)
-        spread = float(max(np.linalg.norm(np.asarray(row.center_px) - center)
-                           for row in observations))
-        result: dict[str, Any] = {
-            "visible": True,
-            "observed_frames": len(observations),
-            "total_frames": len(frames),
-            "median_center_px": center.tolist(), "maximum_spread_px": spread,
-            "median_box_area_px": float(np.median([row.box_area_px for row in observations])),
-            "stable": spread <= 4.0 and not any(row.truncated for row in observations),
-        }
+        else:
+            center = np.median(np.asarray([row.center_px for row in observations]), axis=0)
+            spread = float(max(np.linalg.norm(np.asarray(row.center_px) - center)
+                               for row in observations))
+            result = {
+                "visible": True,
+                "observed_frames": len(observations),
+                "total_frames": len(frames),
+                "median_center_px": center.tolist(), "maximum_spread_px": spread,
+                "median_box_area_px": float(np.median([row.box_area_px for row in observations])),
+                "stable": spread <= 4.0 and not any(row.truncated for row in observations),
+            }
+        # Paper-grid rotation is a separate feature. It remains measurable
+        # when the cube is outside the wrist view during high-hover alignment.
         orientations = [value for value in orientation_candidates
                         if value is not None]
         if orientations:
@@ -335,13 +345,19 @@ class TabletopTurnRuntime:
 
     def _request(self, bridge: BridgeClient, op: str, **payload: Any) -> dict[str, Any]:
         try:
-            return bridge.request(op, **payload)
+            result = bridge.request(op, **payload)
+            if result.get("fault"):
+                self._stop_motion_holding(
+                    f"{op} 硬件故障：{result['fault']}", operation=op, state=result)
+            return result
         except Exception:
             if bridge.response_unknown:
                 self.motion_unknown = True
             raise
 
     def _check_cancel(self, bridge: BridgeClient | None = None) -> None:
+        if self.motion_hold_reason:
+            raise TurnStopped(self.motion_hold_reason)
         if not self.cancelled():
             return
         self.cancel_requested = True
@@ -360,6 +376,7 @@ class TabletopTurnRuntime:
         goals = {name: int(observed["actual"]["goal_raw"][name]) for name in JOINTS}
         held = self._request(bridge, "adopt_hold", expected_goals=goals,
                              open_raw=OPEN_RAW)
+        self.hold_adopted = True
         self.event("hold_adopted", require_open=require_open,
                    gripper_goal_raw=goals["gripper"], fk_mm=self._fk(held).tolist())
         return held
@@ -390,13 +407,24 @@ class TabletopTurnRuntime:
             self._check_cancel(bridge)
             state = self._request(bridge, "observe")
             if state.get("fault"):
-                raise TurnStopped(f"{label} 硬件故障：{state['fault']}")
+                self._stop_motion_holding(
+                    f"{label} 硬件故障：{state['fault']}", label=label, state=state)
             if state.get("active") is not None:
                 time.sleep(.25)
                 continue
             if state.get("state") in expected:
                 return state
             if state.get("state") == "PAUSED_HOLD":
+                endpoint = state.get("last_endpoint_evidence")
+                if (state.get("static_compensation_blocked") or
+                        (endpoint is not None and
+                         endpoint.get("encoder_endpoint_reached") is not True)):
+                    # Restoring a hold state does not complete the cancelled
+                    # path. Do not discard its failed measurement by resuming
+                    # or by opening a fresh bridge for cleanup/correction.
+                    self._stop_motion_holding(
+                        f"{label} 编码器未到位，保留已有保持目标："
+                        f"{state.get('pause_reason')}", label=label, state=state)
                 if not resume_body:
                     raise TurnStopped(f"{label} 暂停，不能自动恢复该夹爪动作")
                 # Only a cancelled body path is resumable.  The bridge rejects
@@ -414,6 +442,28 @@ class TabletopTurnRuntime:
         # marks motion_unknown when BridgeClient actually loses a response.
         self.event("known_motion_timeout", label=label, expected=sorted(expected))
         raise TurnStopped(f"{label} 回执超时；不重发同一运动")
+
+    def _stop_motion_holding(self, reason: str, **evidence: Any) -> None:
+        if self.motion_hold_reason is None:
+            self.motion_hold_reason = reason
+            self.event("motion_stopped_holding", reason=reason, **evidence)
+        raise TurnStopped(self.motion_hold_reason)
+
+    def _verify_cartesian_endpoint(self, before: np.ndarray, after: np.ndarray,
+                                   delta: np.ndarray, label: str) -> None:
+        """Verify the entire request, not just the last bridge waypoint."""
+        error = after - (before + delta)
+        error_mm = float(np.linalg.norm(error))
+        horizontal = abs(float(delta[2])) <= 1e-9 and np.linalg.norm(delta[:2]) > 0
+        z_drift_mm = float(abs(after[2] - before[2]))
+        if (not np.isfinite(error).all() or error_mm > MOTION_ENDPOINT_TOLERANCE_MM or
+                (horizontal and z_drift_mm > HORIZONTAL_Z_DRIFT_TOLERANCE_MM)):
+            self._stop_motion_holding(
+                f"{label} 编码器终点未通过：误差 {error_mm:.2f}mm，"
+                f"Z 位移 {after[2]-before[2]:.2f}mm", label=label,
+                requested_delta_mm=delta.tolist(),
+                actual_delta_mm=(after-before).tolist(),
+                endpoint_error_mm=error_mm, horizontal_z_drift_mm=z_drift_mm)
 
     def observe_hold(self) -> dict[str, Any]:
         bridge = self._new_bridge("observe-pose")
@@ -474,6 +524,7 @@ class TabletopTurnRuntime:
                 bridge, {"ENGAGED_HOLD", "OPEN_HOLD", "GRIP_HOLD", "LIFTED_HOLD"},
                 label)
             after = self._fk(result)
+            self._verify_cartesian_endpoint(before, after, delta, label)
             self.event("motion_receipt", request_id=request_id, label=label,
                        actual_delta_mm=(after-before).tolist(), after_fk_mm=after.tolist(),
                        state=result["state"])
@@ -552,6 +603,8 @@ class TabletopTurnRuntime:
         pick/place on this same calibrated arm and prevents a bad line fit from
         commanding an arbitrary rotation.
         """
+        # Correct the known joint pose first. A pre-alignment blue detection
+        # is neither necessary for this motion nor a measurement of camera roll.
         before = self.wrist_observe("wrist-roll-align-0")
         state = self.observe_hold()
         _health(state, require_open=True)
@@ -572,14 +625,10 @@ class TabletopTurnRuntime:
         angle_value = after.get("table_grid_roll_deg")
         spread = float(after.get("grid_roll_spread_deg", math.inf))
         if angle_value is None:
-            # The horizontal raw goal is independently calibrated.  A blocked
-            # grid view is recorded but does not undo the user's earlier rule
-            # that temporary wrist-camera occlusion must not stop a turn.
             self.event(
-                "wrist_roll_aligned_raw_unverified",
-                start_goal_raw=int(state["actual"]["goal_raw"]["wrist_roll"]),
-                goal_raw=current_raw, target_goal_raw=target_raw,
-                reason="table grid was not visible in the wrist camera")
+                "wrist_roll_raw_anchor_unverified", goal_raw=current_raw,
+                target_goal_raw=target_raw,
+                reason="table grid unavailable; retained calibrated wrist pose")
             return after
         error = square_angle_delta_deg(
             float(angle_value), WRIST_ROLL_TARGET_IMAGE_DEG)
@@ -612,7 +661,7 @@ class TabletopTurnRuntime:
         raw_offset_deg = (current_raw-target_raw)/TICKS_PER_DEG
         if (abs(raw_offset_deg) > 12.0 or spread > 5.0 or
                 angle_value is None or abs(error) > WRIST_ROLL_TOLERANCE_DEG):
-            raise TurnStopped(
+            self._stop_motion_holding(
                 "腕部网格校验未达到水平："
                 f"角度误差 {error:.1f}°，离散度 {spread:.1f}°，"
                 f"腕角 {current_raw}/{target_raw}")
@@ -661,7 +710,7 @@ class TabletopTurnRuntime:
         try:
             self.move_once(np.array([0.0, WRIST_XY_PROBE_MM, 0.0]),
                            "wrist-y-probe", require_open=True,
-                           compensate_static_error=False)
+                           compensate_static_error=True)
         except Exception as exc:
             if self._known_planning_rejection(exc) and not self.motion_unknown:
                 self.event("wrist_xy_probe_rejected", error=str(exc))
@@ -702,7 +751,7 @@ class TabletopTurnRuntime:
                 self.move_once(np.array([0.0, delta_y, 0.0]),
                                f"wrist-xy-correct-{attempt}",
                                require_open=True,
-                               compensate_static_error=False)
+                               compensate_static_error=True)
             except Exception as exc:
                 if self._known_planning_rejection(exc) and not self.motion_unknown:
                     self.event("wrist_xy_correction_rejected", attempt=attempt,
@@ -797,7 +846,6 @@ class TabletopTurnRuntime:
                        MAX_CARTESIAN_REQUEST_MM)
         planning_retries = 0
         attempt = 0
-        descent_observed = False
         while True:
             attempt += 1
             current = self.observe_pose()
@@ -816,9 +864,6 @@ class TabletopTurnRuntime:
                 raise TurnStopped(f"{label} 的 Z 残差未收敛：{residual:.2f}mm")
             previous = error
             step = math.copysign(min(step_cap, error), residual)
-            if step < 0 and not descent_observed:
-                self.wrist_observe(f"{label}-clearance-{attempt}")
-                descent_observed = True
             try:
                 self.move_once(np.array([0.0, 0.0, step]), f"{label}-{attempt}",
                                require_open=require_open,
@@ -1032,7 +1077,7 @@ class TabletopTurnRuntime:
             speed_scale=FAST_BODY_SPEED_SCALE)
         current = self.move_xy(
             origin, "coarse-hover", require_open=True,
-            compensate_static_error=False,
+            compensate_static_error=True,
             speed_scale=FAST_BODY_SPEED_SCALE)
         self._align_wrist_roll()
         try:
@@ -1046,7 +1091,7 @@ class TabletopTurnRuntime:
                        retained_object_xy_mm=refined_xy.tolist())
         self.move_xy(
             refined_xy, "refined-hover", require_open=True,
-            compensate_static_error=False)
+            compensate_static_error=True)
         self.move_z(PREGRASP_Z_MM, "pregrasp-height", require_open=True)
         self.move_z(
             PREGRASP_Z_MM, "pregrasp-height-reset", require_open=True,
@@ -1054,12 +1099,12 @@ class TabletopTurnRuntime:
         self._align_wrist_roll()
         self.move_xy(
             refined_xy, "pregrasp-planar-recovery", require_open=True,
-            compensate_static_error=False)
+            compensate_static_error=True)
         self.wrist_observe("calibrated-offset-observe")
         calibrated_xy = refined_xy + SUCCESS_TOOL_FROM_BLOCK_XY_MM
         self.move_xy(
             calibrated_xy, "calibrated-grasp-offset", require_open=True,
-            compensate_static_error=False)
+            compensate_static_error=True)
         self.move_z(
             GRASP_Z_MM, "grasp-height", require_open=True,
             maximum_step_mm=8.0, tolerance_mm=2.0)
@@ -1068,7 +1113,7 @@ class TabletopTurnRuntime:
             maximum_step_mm=8.0, tolerance_mm=3.0)
         self.move_xy(
             calibrated_xy, "grasp-planar-recovery", require_open=True,
-            compensate_static_error=False)
+            compensate_static_error=True)
         self._preclose_y_refine()
         pose = self.observe_pose()
         return calibrated_xy, pose
@@ -1082,31 +1127,33 @@ class TabletopTurnRuntime:
         localization owns XY; the wrist view is a final relational gate, not
         an uncalibrated Cartesian controller.
         """
-        observed = self.wrist_observe(
-            "preclose-observe", reference=PRECLOSE_WRIST,
-            center_limit_px=18.0, area_ratio_min=.70,
-            area_ratio_max=1.35)
-        if not observed.get("visible"):
-            self.event(
-                "preclose_geometry_occluded", observation=observed,
-                note="blue absence can be temporary occlusion; keep calibrated pose")
-            return observed
+        try:
+            observed = self.wrist_observe(
+                "preclose-observe", reference=PRECLOSE_WRIST,
+                center_limit_px=18.0, area_ratio_min=.70,
+                area_ratio_max=1.35)
+        except Exception as exc:
+            self._stop_motion_holding(f"闭爪前腕部观测失败：{exc}")
+        assessment = assess_wrist_evidence(observed)
 
         grid_value = observed.get("table_grid_roll_deg")
         grid_spread = float(observed.get("grid_roll_spread_deg", math.inf))
         grid_error = (None if grid_value is None else square_angle_delta_deg(
             float(grid_value), WRIST_ROLL_TARGET_IMAGE_DEG))
         reference_ok = bool(observed.get("reference_gate_passed"))
+        # _align_wrist_roll already restored the calibrated joint pose. A
+        # visible grid refines that pose; absent grid lines at low height do
+        # not invalidate a measured cube-in-jaw reference match.
         roll_ok = (grid_error is None or
                    (abs(grid_error) <= WRIST_ROLL_TOLERANCE_DEG and
                     grid_spread <= 5.0))
-        geometry_ok = bool(observed.get("stable")) and reference_ok and roll_ok
+        geometry_ok = assessment["accepted"] and reference_ok and roll_ok
         self.event(
             "preclose_grasp_geometry",
             verified=geometry_ok, observation=observed,
             grid_roll_error_deg=grid_error,
             interpretation=("the successful reference fixes the jaw corridor; "
-                            "the live grid fixes the horizontal grasp plane"),
+                            "available grid lines refine the calibrated wrist pose"),
         )
         if not geometry_ok:
             note = observed.get("reference_gate_note")
@@ -1114,7 +1161,9 @@ class TabletopTurnRuntime:
                 note = ("table-grid roll is not horizontal: "
                         f"error={grid_error}, spread={grid_spread}")
             note = note or "unknown wrist geometry"
-            raise TurnStopped(f"闭爪前腕部几何未通过：{note}")
+            self._stop_motion_holding(
+                f"闭爪前腕部几何未通过：{note}",
+                observation=observed, assessment=assessment)
         return observed
 
     def _close_and_lift(self, *, grasp_z_mm: float = GRASP_Z_MM) -> tuple[np.ndarray, int]:
@@ -1203,7 +1252,9 @@ class TabletopTurnRuntime:
                 goal = int(result["gripper_goal_raw"])
                 # Conservative cleanup treats encoder contact as potentially
                 # holding an object even if the following camera gate fails.
-                grip_observation = self.wrist_observe(
+                self.holding_object = True
+                self.grip_visual_confirmed = False
+                grip_observation = self._held_wrist_observe(
                     "grip-gate", reference=GRIPPED_WRIST,
                     center_limit_px=24.0,
                     area_ratio_min=.65, area_ratio_max=1.50)
@@ -1216,7 +1267,7 @@ class TabletopTurnRuntime:
                         center_px=grip_center.tolist(),
                         target_px=WRIST_GRASP_TARGET_PX.tolist(),
                         note="motor contact occurred with blue block outside jaw workspace")
-                    raise TurnStopped("闭爪接触发生在夹指外侧，拒绝误判为已抓取")
+                    self._stop_motion_holding("闭爪接触发生在夹指外侧，拒绝误判为已抓取")
                 self.holding_object = True
                 self._request(bridge, "tighten_grip",
                               request_id="tabletop:bounded-grip-tighten",
@@ -1236,28 +1287,30 @@ class TabletopTurnRuntime:
                               request_id="tabletop:trial-lift",
                               dx_mm=0.0, dy_mm=0.0, dz_mm=8.0,
                               path_reviewed=True,
-                              compensate_static_error=True)
+                              compensate_static_error=True,
+                              strict_endpoint_mm=MOTION_ENDPOINT_TOLERANCE_MM)
                 lifted = self._wait_body(bridge, {"GRIP_HOLD"}, "trial-lift")
                 after = self._fk(lifted)
+                self._verify_cartesian_endpoint(
+                    before, after, np.array([0.0, 0.0, 8.0]), "trial-lift")
                 delta = after-before
-                # The loaded SO-101 has repeatedly converted an 8 mm command
-                # into only ~1.8-2.9 mm of encoder-FK rise on the first loaded
-                # step.  Contact, the bounded tighten and the wrist view already
-                # establish the grasp; require only clear upward progress here.
-                # The following closed-loop ``transport-clearance`` stage adds
-                # another 5 mm and remains responsible for table clearance.
+                # Contact and the wrist view supplement the measured endpoint;
+                # they cannot excuse an under-travelled lift or prove clearance
+                # on their own. The following stage adds transport clearance.
                 if not 1.0 <= delta[2] <= 12.0 or lifted["gripper_goal_raw"] != goal:
                     raise TurnStopped(f"试抬未达到已验证范围：{delta.tolist()}")
-                self.wrist_observe("lift-gate", reference=GRIPPED_WRIST,
+                self._held_wrist_observe("lift-gate", reference=GRIPPED_WRIST,
                                    center_limit_px=24.0,
                                    area_ratio_min=.55, area_ratio_max=1.65)
-                self.event("grip_and_lift_verified", gripper_goal_raw=goal,
+                self.grip_visual_confirmed = True
+                self.event("grip_and_lift_observed", gripper_goal_raw=goal,
+                           independent_lift_verified=False,
                            lift_encoder_fk_delta_mm=delta.tolist(),
                            transport_fk_mm=after.tolist())
             finally:
                 bridge.close()
 
-            # The first lift only proves that the block follows the gripper.
+            # FK rise and the wrist view do not independently measure lift.
             # Raise it a little farther in a fresh, known-hold session so the
             # subsequent horizontal transfer has more table clearance.  No
             # additional close command is sent, and the wrist camera verifies
@@ -1266,12 +1319,12 @@ class TabletopTurnRuntime:
                 float(after[2] + EXTRA_TRANSPORT_LIFT_MM),
                 "transport-clearance", require_open=False,
                 tolerance_mm=4.0)
-            self.wrist_observe("transport-clearance-gate",
+            self._held_wrist_observe("transport-clearance-gate",
                                reference=GRIPPED_WRIST,
                                center_limit_px=14.0,
                                area_ratio_min=.50, area_ratio_max=1.75)
             time.sleep(2.0)
-            self.wrist_observe("stable-grip-hold-gate",
+            self._held_wrist_observe("stable-grip-hold-gate",
                                reference=GRIPPED_WRIST,
                                center_limit_px=14.0,
                                area_ratio_min=.50, area_ratio_max=1.75)
@@ -1321,6 +1374,11 @@ class TabletopTurnRuntime:
                 raise TurnStopped("单次闭爪未形成可验证接触")
 
             self.holding_object = True
+            closed_view = self._held_wrist_observe(
+                "simple-grip-gate", reference=GRIPPED_WRIST,
+                center_limit_px=30.0,
+                area_ratio_min=.50, area_ratio_max=1.75)
+            closed_confirmed = True
             self._request(bridge, "tighten_grip",
                           request_id="tabletop:simple-bounded-tighten",
                           amount_raw=10)
@@ -1328,12 +1386,6 @@ class TabletopTurnRuntime:
                 bridge, {"GRIP_HOLD"}, "simple-bounded-tighten",
                 timeout_s=12.0, resume_body=False)
             goal = int(tightened["gripper_goal_raw"])
-            closed_view = self.wrist_observe(
-                "simple-grip-gate", reference=GRIPPED_WRIST,
-                center_limit_px=30.0,
-                area_ratio_min=.50, area_ratio_max=1.75)
-            closed_confirmed = self._accept_grip_view(
-                closed_view, "闭爪后")
             self._stage(6, "close", "completed",
                         gripper_goal_raw=goal)
 
@@ -1342,21 +1394,24 @@ class TabletopTurnRuntime:
             self._request(
                 bridge, "move_relative", request_id="tabletop:single-lift",
                 dx_mm=0.0, dy_mm=0.0, dz_mm=SINGLE_LIFT_MM,
-                path_reviewed=True, compensate_static_error=True)
+                path_reviewed=True, compensate_static_error=True,
+                strict_endpoint_mm=MOTION_ENDPOINT_TOLERANCE_MM)
             lifted = self._wait_body(
                 bridge, {"GRIP_HOLD"}, "single-lift", timeout_s=100.0)
             after = self._fk(lifted)
+            self._verify_cartesian_endpoint(
+                before, after, np.array([0.0, 0.0, SINGLE_LIFT_MM]), "single-lift")
             delta = after-before
             if not 1.0 <= delta[2] <= SINGLE_LIFT_MM+10.0:
                 raise TurnStopped(f"单次抬升没有明确向上进展：{delta.tolist()}")
-            lifted_view = self.wrist_observe(
+            lifted_view = self._held_wrist_observe(
                 "single-lift-gate", reference=GRIPPED_WRIST,
                 center_limit_px=34.0,
                 area_ratio_min=.45, area_ratio_max=1.90)
             lifted_confirmed = self._accept_grip_view(
                 lifted_view, "抬升后")
             self.grip_visual_confirmed = bool(
-                closed_confirmed or lifted_confirmed)
+                closed_confirmed and lifted_confirmed)
             self.event(
                 "grip_evidence_summary",
                 encoder_contact_verified=True,
@@ -1365,9 +1420,8 @@ class TabletopTurnRuntime:
                 closed_wrist_confirmed=closed_confirmed,
                 lifted_wrist_confirmed=lifted_confirmed,
                 wrist_visual_confirmed=self.grip_visual_confirmed,
-                note=("腕部不可见时不单独中止；最终仍须由固定相机位移验收"
-                      if not self.grip_visual_confirmed else
-                      "腕部参考门已确认木块随夹爪"))
+                independent_lift_verified=False,
+                note="腕部参考门与编码器已通过，尚不构成独立离桌测量")
             self.event("single_lift_verified",
                        requested_lift_mm=SINGLE_LIFT_MM,
                        actual_fk_delta_mm=delta.tolist(),
@@ -1378,23 +1432,24 @@ class TabletopTurnRuntime:
             bridge.close()
 
     def _accept_grip_view(self, observation: dict[str, Any], stage: str) -> bool:
-        """Reject a visible wrong grasp; tolerate only genuine occlusion.
-
-        The wrist camera can be completely hidden by the fingers, so absence
-        alone is not promoted to a stop.  Once blue is visible, however, a
-        stable three-frame match to the successful grasp reference is required;
-        otherwise encoder contact may merely be table contact or gripper
-        stiction and the block must not be transported.
-        """
-        if not observation.get("visible"):
-            self.event("grip_view_occluded", stage=stage,
-                       observation=observation)
-            return False
-        if (observation.get("stable") is not True or
-                observation.get("reference_gate_passed") is not True):
-            raise TurnStopped(
-                f"{stage}腕部画面可见，但木块未通过稳定夹持参考门")
+        """Missing/failed evidence stops further motion without releasing grip."""
+        assessment = assess_wrist_evidence(observation)
+        if not assessment["accepted"]:
+            self.grip_visual_confirmed = False
+            self._stop_motion_holding(
+                f"{stage}腕部证据未通过稳定夹持参考门："
+                + "; ".join(assessment["reasons"]),
+                stage=stage, observation=observation, assessment=assessment)
         return True
+
+    def _held_wrist_observe(self, label: str, **kwargs: Any) -> dict[str, Any]:
+        kwargs.setdefault("reference", GRIPPED_WRIST)
+        try:
+            observed = self.wrist_observe(label, **kwargs)
+        except Exception as exc:
+            self._stop_motion_holding(f"{label} 腕部观测失败：{exc}", stage=label)
+        self._accept_grip_view(observed, label)
+        return observed
 
     def _transfer(self, waypoints: list[list[float]], transport_z: float) -> np.ndarray:
         current = self.observe_pose()
@@ -1404,7 +1459,7 @@ class TabletopTurnRuntime:
             if current[2] < transport_z-3.0:
                 current = self.move_z(transport_z, f"transfer-height-{index}",
                                       require_open=False)
-            self.wrist_observe(f"transfer-grip-{index}", reference=GRIPPED_WRIST,
+            self._held_wrist_observe(f"transfer-grip-{index}", reference=GRIPPED_WRIST,
                                center_limit_px=30.0,
                                area_ratio_min=.45, area_ratio_max=1.85)
         return current
@@ -1417,7 +1472,7 @@ class TabletopTurnRuntime:
             target, "target-xy", require_open=False,
             step_cap_mm=50.0, attempts=10, tolerance_mm=5.0,
             speed_scale=FAST_BODY_SPEED_SCALE)
-        self.wrist_observe("target-xy-grip", reference=GRIPPED_WRIST,
+        self._held_wrist_observe("target-xy-grip", reference=GRIPPED_WRIST,
                            center_limit_px=36.0,
                            area_ratio_min=.40, area_ratio_max=2.0)
         self._stage(8, "target-xy", "completed", fk_mm=current.tolist())
@@ -1437,7 +1492,7 @@ class TabletopTurnRuntime:
         current = self._limited_z(
             float(target_z), "place-fine-z", require_open=False,
             step_cap_mm=8.0, attempts=10, tolerance_mm=4.0)
-        self.wrist_observe("place-support", reference=GRIPPED_WRIST,
+        self._held_wrist_observe("place-support", reference=GRIPPED_WRIST,
                            center_limit_px=40.0,
                            area_ratio_min=.35, area_ratio_max=2.20)
         self._stage(9, "place-lower", "completed", fk_mm=current.tolist())
@@ -1494,14 +1549,21 @@ class TabletopTurnRuntime:
         return current
 
     def _cleanup(self) -> dict[str, Any]:
+        if self.motion_hold_reason:
+            return {"attempted": False, "reason": self.motion_hold_reason,
+                    "existing_goals_retained": True}
+        if not self.hold_adopted:
+            return {"attempted": False,
+                    "reason": "turn failed before hold adoption; no hardware cleanup needed"}
         if self.motion_unknown or self.cancel_requested:
             return {"attempted": False,
                     "reason": ("user stop requested; current hold was retained"
                                if self.cancel_requested else
                                "motion outcome unknown; no further command was sent")}
+        if self.holding_object:
+            return {"attempted": False,
+                    "reason": "possible payload retained; no unverified lowering or release"}
         try:
-            if self.holding_object:
-                self.move_z(GRASP_Z_MM, "cleanup-lower", require_open=False)
             live = self.observe_hold()
             gripper_goal = int(live["actual"]["goal_raw"]["gripper"])
             if gripper_goal < 2300:
@@ -1620,6 +1682,13 @@ class TabletopTurnRuntime:
             origin = np.asarray(before["object_xy_mm"], dtype=float)
             self.initial_object_xy = origin.copy()
             self.locked_waypoints = self._validate_waypoints(plan, origin)
+            self.tool_waypoints = tool_targets_from_locked_objects(
+                self.locked_waypoints, SUCCESS_TOOL_FROM_BLOCK_XY_MM)
+            self.event("locked_tool_waypoints",
+                       object_origin_xy_mm=origin.tolist(),
+                       tool_from_object_xy_mm=SUCCESS_TOOL_FROM_BLOCK_XY_MM.tolist(),
+                       waypoints=self.tool_waypoints,
+                       basis="turn-start object targets plus calibrated grasp offset")
             refined_xy, grasp_pose = self._approach(origin)
             # The unobstructed turn-start position remains the scoring origin.
             # The high-hover result is used only as the local gripper target.
@@ -1629,14 +1698,13 @@ class TabletopTurnRuntime:
                        grasp_target_xy_mm=refined_xy.tolist(),
                        difference_mm=(refined_xy-self.initial_object_xy).tolist())
             transport_pose, grip_goal = self._close_and_lift()
-            self.tool_waypoints = normalized_waypoints(plan, transport_pose[:2].tolist())
-            self.event("locked_tool_waypoints",
-                       transport_origin_xy_mm=transport_pose[:2].tolist(),
-                       waypoints=self.tool_waypoints)
+            self.event("transport_start_observed",
+                       transport_fk_mm=transport_pose.tolist(),
+                       locked_targets_unchanged=True)
             self._transfer(self.tool_waypoints, float(transport_pose[2]))
             self.move_z(float(grasp_pose[2]), "placement-height",
                         require_open=False)
-            self.wrist_observe("placement-support", reference=GRIPPED_WRIST,
+            self._held_wrist_observe("placement-support", reference=GRIPPED_WRIST,
                                center_limit_px=34.0,
                                area_ratio_min=.42, area_ratio_max=1.95)
             self.fixed_presence("placement-support-fixed")
@@ -1646,47 +1714,44 @@ class TabletopTurnRuntime:
                         speed_scale=FAST_BODY_SPEED_SCALE)
             final_fk = self._standby()
             final = self.locate("turn-final")
-            actual_delta = (np.asarray(final["object_xy_mm"])-self.initial_object_xy)
-            expected_delta = (np.asarray(self.locked_waypoints[-1])-self.initial_object_xy)
-            error = actual_delta-expected_delta
-            placement_bound = float(np.linalg.norm(error) + final["uncertainty_mm"])
-            placement_accuracy = ("pass" if placement_bound <= 5.0 else
-                                  "unconfirmed")
-            physical_grasp_verified = placement_accuracy == "pass"
+            outcome = evaluate_tabletop_outcome(
+                self.initial_object_xy, final["object_xy_mm"], self.locked_waypoints[-1],
+                before["uncertainty_mm"], final["uncertainty_mm"],
+                grip_visual_confirmed=self.grip_visual_confirmed,
+                independent_lift_verified=self.independent_lift_verified,
+                release_verified=not self.holding_object,
+                returned_to_standby=True)
             result = {
-                "status": "completed",
-                "message": ("流水线已完成抓取、搬运、放置、视觉测量和归位；"
-                            + ("位置精度通过 5 mm 判据" if placement_accuracy == "pass"
-                               else "位置精度因误差与标定不确定度未确认")),
-                "physical_flow_completed": True,
-                "placement_accuracy_status": placement_accuracy,
-                "grip_visual_confirmed": self.grip_visual_confirmed,
-                "physical_grasp_and_move_verified": physical_grasp_verified,
+                **outcome,
+                "message": ("抓放任务的证据与位置精度均通过验收"
+                            if outcome["task_success_verified"] else
+                            "执行流程已结束并归位，但木块落点误差超出验收范围"
+                            if outcome["status"] == "failed" else
+                            "执行流程已结束并归位，但抓放成功未通过完整证据验收"),
+                "execution_completed": True,
                 "transcript": transcript, "plan": plan,
-                "initial_object_xy_mm": self.initial_object_xy.tolist(),
-                "expected_delta_mm": expected_delta.tolist(),
-                "measured_delta_mm": actual_delta.tolist(),
-                "placement_error_mm": error.tolist(),
-                "placement_error_norm_mm": float(np.linalg.norm(error)),
-                "measurement_uncertainty_mm": float(final["uncertainty_mm"]),
-                "error_plus_uncertainty_mm": placement_bound,
                 "gripper_goal_raw": grip_goal,
                 "final_standby_fk_mm": final_fk.tolist(),
                 "journal": str(self.journal.path),
             }
-            self.journal.finish("completed", result["message"], **{
+            self.journal.finish(result["status"], result["message"], **{
                 key: value for key, value in result.items()
                 if key not in {"status", "message", "journal"}})
             return result
         except Exception as exc:
             transcript = transcript or self.last_transcript
+            if self.holding_object and self.motion_hold_reason is None:
+                self.motion_hold_reason = f"持物阶段停止，保留夹持目标：{exc}"
             cleanup = self._cleanup()
             message = f"{type(exc).__name__}: {exc}"
             status = "cancelled" if self.cancel_requested else "stopped"
             self.journal.finish(status, message, transcript=transcript,
                                 normalized_plan=plan, cleanup=cleanup,
-                                motion_unknown=self.motion_unknown)
+                                motion_unknown=self.motion_unknown,
+                                motion_hold_reason=self.motion_hold_reason)
             return {"status": status, "message": message,
                     "transcript": transcript, "plan": plan,
+                    "motion_unknown": self.motion_unknown,
+                    "motion_hold_reason": self.motion_hold_reason,
                     "cleanup": cleanup, "journal": str(self.journal.path)}
 

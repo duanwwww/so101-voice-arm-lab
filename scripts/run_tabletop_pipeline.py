@@ -262,10 +262,12 @@ class PipelineTurnExecutor:
             return f"转写与 Reasoner 规划完成：{event.get('transcript', '')}"
         if kind == "motion_request":
             return f"正在执行 {event.get('label', '运动阶段')}。"
+        if kind == "motion_stopped_holding":
+            return str(event.get("reason", "运动未通过验证，已停止后续动作。"))
         if kind == "wrist_y_correction":
             return "腕部画面正在进行有界 Y 向精调。"
-        if kind == "grip_and_lift_verified":
-            return "已通过夹持与试抬验证，开始搬运。"
+        if kind == "grip_and_lift_observed":
+            return "夹持参考图与编码器试抬已通过；最终结果仍需独立验收。"
         if kind == "object_released":
             return "已在桌面高度释放，正在退离并归位。"
         if kind == "standby_verified":

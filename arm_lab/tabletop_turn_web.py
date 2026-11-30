@@ -144,6 +144,7 @@ class TurnCoordinator:
 
     async def _run(self, turn_id: str, case_id: str, audio: Path, folder: Path) -> None:
         current_task = asyncio.current_task()
+        receipt = None
         try:
             self._publish_turn(
                 turn_id, "processing", "正在执行语音识别、规划、重新定位与真机流水线。")
@@ -160,18 +161,24 @@ class TurnCoordinator:
                 **receipt,
             }
             _write_json(folder / "receipt.json", persisted)
-            status = str(receipt.get("status", "completed"))
+            status = str(receipt.get("status", "unverified"))
             phase = ("completed" if status == "completed" else
+                     "unverified" if status == "unverified" else
+                     "failed" if status == "failed" else
                      "clarify" if status == "clarify" else
                      "ignored" if status == "ignored" else "stopped")
             default_message = (
                 "本回合已收尾并返回待机；可随机移动蓝块后开始下一回合。"
                 if status == "completed" else str(receipt.get("message", status)))
-            # A failed physical turn remains a failed turn, but it must not
-            # wedge the test console.  The next turn starts with fresh camera
-            # and read-only hardware preflight checks before any new write.
-            safe_for_next = status in {
-                "completed", "clarify", "ignored", "stopped", "cancelled"}
+            # Routine planning/vision failures remain retryable. A measured
+            # tracking stop or unknown physical outcome must not be bypassed
+            # by starting a new runtime with an empty fault history.
+            safe_for_next = (
+                (status in {"completed", "clarify", "ignored", "stopped", "cancelled"}
+                 or (status in {"unverified", "failed"} and receipt.get("returned_to_standby") is True
+                     and receipt.get("release_verified") is True))
+                and not receipt.get("motion_hold_reason")
+                and not receipt.get("motion_unknown"))
             with self.lock:
                 if self.state.get("turn_id") == turn_id:
                     self.state.update(
@@ -182,6 +189,8 @@ class TurnCoordinator:
                         locked=not safe_for_next,
                     )
         except Exception as exc:
+            physical_stop = isinstance(receipt, dict) and bool(
+                receipt.get("motion_hold_reason") or receipt.get("motion_unknown"))
             failure = {
                 "schema_version": 1,
                 "turn_id": turn_id,
@@ -189,6 +198,10 @@ class TurnCoordinator:
                 "status": "stopped",
                 "error": f"{type(exc).__name__}: {exc}",
             }
+            if physical_stop:
+                failure.update(
+                    motion_hold_reason=receipt.get("motion_hold_reason"),
+                    motion_unknown=bool(receipt.get("motion_unknown")))
             try:
                 _write_json(folder / "failure.json", failure)
             except Exception as persist_exc:
@@ -199,9 +212,10 @@ class TurnCoordinator:
                     self.state.update(
                         busy=False,
                         phase="stopped",
-                        message=f"本回合未完成，可修复后重试：{exc}",
+                        message=(f"回执保存失败，保留运动停止锁：{exc}" if physical_stop else
+                                 f"本回合未完成，可修复后重试：{exc}"),
                         receipt=failure,
-                        locked=False,
+                        locked=physical_stop,
                     )
         finally:
             if self.active_task is current_task:

@@ -1,0 +1,529 @@
+{
+  "schema_version": 1,
+  "created_utc": "2026-11-30T11:05:48.366340+00:00",
+  "offline": true,
+  "hardware_access": false,
+  "model_calls": false,
+  "meaning": "Visual gates on stored frames; not proof of physical grasp or current layout validity",
+  "cases": [
+    {
+      "name": "historical_verified_grip",
+      "source_images": [
+        "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-1.jpg",
+        "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+        "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-3.jpg"
+      ],
+      "reference_image": "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+      "offline": true,
+      "hardware_access": false,
+      "model_calls": false,
+      "reference_sha256": "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+      "source_sha256": [
+        "1e7ab65a6a095802bdae9e48bfe6fa231af1f7c14497d019a65813555731dad5",
+        "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+        "f68d4d843268402282c223e4f6e0c5ae719521660d72f1558dbb9460886cf604"
+      ],
+      "status": "replayed",
+      "observation": {
+        "visible": true,
+        "observed_frames": 3,
+        "total_frames": 3,
+        "median_center_px": [
+          272.0,
+          245.0
+        ],
+        "maximum_spread_px": 0.0,
+        "median_box_area_px": 7740.0,
+        "stable": true,
+        "block_orientation_deg": -5.806725894250995,
+        "orientation_spread_deg": 0.6122970611281744,
+        "orientation_frames": 3,
+        "table_grid_roll_deg": -2.983660802222758,
+        "grid_roll_spread_deg": 0.9705462736703723,
+        "grid_roll_frames": 3,
+        "frames": 3,
+        "center_distance_from_reference_px": 0.0,
+        "maximum_frame_spread_px": 0.0,
+        "area_ratio_to_reference": 0.9776430466085638,
+        "reference": {
+          "center_px": [
+            272.0,
+            245.0
+          ],
+          "box_xywh": [
+            228,
+            204,
+            91,
+            87
+          ],
+          "box_area_px": 7917,
+          "truncated": false
+        },
+        "reference_gate_passed": true
+      },
+      "grasp": {
+        "accepted": true,
+        "reasons": []
+      },
+      "preclose": {
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "name": "before_alignment",
+      "source_images": [
+        "results/real_voice_e2e_20261130/left10-run-01/alignment-01/before-wrist-1.jpg",
+        "results/real_voice_e2e_20261130/left10-run-01/alignment-01/before-wrist-2.jpg",
+        "results/real_voice_e2e_20261130/left10-run-01/alignment-01/before-wrist-3.jpg"
+      ],
+      "reference_image": "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+      "offline": true,
+      "hardware_access": false,
+      "model_calls": false,
+      "reference_sha256": "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+      "source_sha256": [
+        "c4b51271223250de6113337427166fd33e96de88af37910b49de6155cc0f0b9d",
+        "9160a858b23db40a039440919c394b9608cd3508fcfa7720a1bcb89e713b7780",
+        "35c2d9a25cbf132eb60c5ce8cd0c7ff3c56535ea825bbb883ec849c61ae064f7"
+      ],
+      "status": "replayed",
+      "observation": {
+        "visible": true,
+        "observed_frames": 3,
+        "total_frames": 3,
+        "median_center_px": [
+          270.0,
+          260.0
+        ],
+        "maximum_spread_px": 0.0,
+        "median_box_area_px": 5475.0,
+        "stable": true,
+        "block_orientation_deg": -4.085616240127379,
+        "orientation_spread_deg": 2.1106860257951183,
+        "orientation_frames": 3,
+        "table_grid_roll_deg": -4.328858481458553,
+        "grid_roll_spread_deg": 0.15566386805369348,
+        "grid_roll_frames": 3,
+        "frames": 3,
+        "center_distance_from_reference_px": 15.132745950421556,
+        "maximum_frame_spread_px": 0.0,
+        "area_ratio_to_reference": 0.691549829480864,
+        "reference": {
+          "center_px": [
+            272.0,
+            245.0
+          ],
+          "box_xywh": [
+            228,
+            204,
+            91,
+            87
+          ],
+          "box_area_px": 7917,
+          "truncated": false
+        },
+        "reference_gate_passed": true
+      },
+      "grasp": {
+        "accepted": true,
+        "reasons": []
+      },
+      "preclose": {
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "name": "post_failed_close",
+      "source_images": [
+        "results/real_voice_e2e_20261130/left10-run-01/post-close-readonly/initial-wrist-0.jpg",
+        "results/real_voice_e2e_20261130/left10-run-01/post-close-readonly/initial-wrist-1.jpg",
+        "results/real_voice_e2e_20261130/left10-run-01/post-close-readonly/initial-wrist-2.jpg"
+      ],
+      "reference_image": "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+      "offline": true,
+      "hardware_access": false,
+      "model_calls": false,
+      "reference_sha256": "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+      "source_sha256": [
+        "688d7039c1ee06e725a4225e7d1435454a6650a012831c4086742bde65d7e47e",
+        "9178cd4353af68ddcfde805baeb6444fc487e944a961cff22a310b4b13aa3686",
+        "43d3fb4810c18b41b96d03faf1dad7dcc59b9b1643ae68cea9ae9a457c1b0c24"
+      ],
+      "status": "replayed",
+      "observation": {
+        "visible": true,
+        "observed_frames": 3,
+        "total_frames": 3,
+        "median_center_px": [
+          271.0,
+          259.0
+        ],
+        "maximum_spread_px": 1.0,
+        "median_box_area_px": 5550.0,
+        "stable": true,
+        "block_orientation_deg": -3.9451839077734476,
+        "orientation_spread_deg": 0.14043162444086477,
+        "orientation_frames": 3,
+        "table_grid_roll_deg": -3.636313063651791,
+        "grid_roll_spread_deg": 1.0656376634244467,
+        "grid_roll_frames": 3,
+        "frames": 3,
+        "center_distance_from_reference_px": 14.035668847618199,
+        "maximum_frame_spread_px": 1.0,
+        "area_ratio_to_reference": 0.7010231148162183,
+        "reference": {
+          "center_px": [
+            272.0,
+            245.0
+          ],
+          "box_xywh": [
+            228,
+            204,
+            91,
+            87
+          ],
+          "box_area_px": 7917,
+          "truncated": false
+        },
+        "reference_gate_passed": true
+      },
+      "grasp": {
+        "accepted": true,
+        "reasons": []
+      },
+      "preclose": {
+        "accepted": true,
+        "reasons": []
+      }
+    },
+    {
+      "name": "tilted_high_hover",
+      "source_images": [
+        "results/offline_tabletop_repair_20261130/fixtures/retry04/002-approach-working-height-clearance-1-1.jpg",
+        "results/offline_tabletop_repair_20261130/fixtures/retry04/002-approach-working-height-clearance-1-2.jpg",
+        "results/offline_tabletop_repair_20261130/fixtures/retry04/002-approach-working-height-clearance-1-3.jpg"
+      ],
+      "reference_image": "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+      "offline": true,
+      "hardware_access": false,
+      "model_calls": false,
+      "reference_sha256": "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+      "source_sha256": [
+        "435209714833f89bb6b6da8ad1c23ab495d4ed830170c7be000d4067c856c038",
+        "de2e9bd26b107f1a94fabb2ae18a36c551035877e4b0497cd6321c4bb2cbe4c1",
+        "854c10c990215f24b5fb3457eaabacd1f6a38b996056cb00bad3d59c3d9c6094"
+      ],
+      "status": "replayed",
+      "observation": {
+        "visible": true,
+        "observed_frames": 3,
+        "total_frames": 3,
+        "median_center_px": [
+          254.0,
+          411.0
+        ],
+        "maximum_spread_px": 0.0,
+        "median_box_area_px": 1968.0,
+        "stable": true,
+        "block_orientation_deg": 17.592425555425876,
+        "orientation_spread_deg": 1.2785715079056388,
+        "orientation_frames": 3,
+        "table_grid_roll_deg": 6.129212893277376,
+        "grid_roll_spread_deg": 1.7336233999719468,
+        "grid_roll_frames": 3,
+        "reference_gate_passed": false,
+        "reference_gate_note": "Blue candidate left the reviewed reference window: 166.97px"
+      },
+      "grasp": {
+        "accepted": false,
+        "reasons": [
+          "reference_gate_passed must be true"
+        ]
+      },
+      "preclose": {
+        "accepted": false,
+        "reasons": [
+          "reference_gate_passed must be true",
+          "grid-roll error modulo 90 degrees exceeds 5 degrees"
+        ]
+      }
+    },
+    {
+      "name": "misaligned_hover",
+      "source_images": [
+        "results/offline_tabletop_repair_20261130/fixtures/retry04/003-wrist-roll-align-0-1.jpg",
+        "results/offline_tabletop_repair_20261130/fixtures/retry04/003-wrist-roll-align-0-2.jpg",
+        "results/offline_tabletop_repair_20261130/fixtures/retry04/003-wrist-roll-align-0-3.jpg"
+      ],
+      "reference_image": "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+      "offline": true,
+      "hardware_access": false,
+      "model_calls": false,
+      "reference_sha256": "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+      "source_sha256": [
+        "67b6e30576d3e00a9ac5caff7bddc75c932efabea1827d1f94e74f617561d602",
+        "738925fc22f3d2a446c090edf8c9c38cb2210ca2337ff12f33404c266724eb32",
+        "cf2d1186fe4117b3d58ee7bc2451b833e904ec0525a1e4c898f7335fa27b6071"
+      ],
+      "status": "replayed",
+      "observation": {
+        "visible": true,
+        "observed_frames": 3,
+        "total_frames": 3,
+        "median_center_px": [
+          265.0,
+          275.0
+        ],
+        "maximum_spread_px": 1.0,
+        "median_box_area_px": 4416.0,
+        "stable": true,
+        "block_orientation_deg": -3.576334051035815,
+        "orientation_spread_deg": 5.885992626681507,
+        "orientation_frames": 3,
+        "table_grid_roll_deg": -0.9125204954121884,
+        "grid_roll_spread_deg": 1.6374006927218687,
+        "grid_roll_frames": 3,
+        "reference_gate_passed": false,
+        "reference_gate_note": "Blue candidate left the reviewed reference window: 30.81px"
+      },
+      "grasp": {
+        "accepted": false,
+        "reasons": [
+          "reference_gate_passed must be true"
+        ]
+      },
+      "preclose": {
+        "accepted": false,
+        "reasons": [
+          "reference_gate_passed must be true"
+        ]
+      }
+    },
+    {
+      "name": "after_release",
+      "source_images": [
+        "results/real_voice_e2e_20261130/left10-run-02/final-readonly/wrist.jpg"
+      ],
+      "reference_image": "results/real_voice_e2e_20261130/left10-run-02/frames/grip-verified-2.jpg",
+      "offline": true,
+      "hardware_access": false,
+      "model_calls": false,
+      "reference_sha256": "c0459650f045f056052e6bfb62199e21146517c03ece71821dbfbd8acdd60342",
+      "source_sha256": [
+        "a464a558595ae08b4c17a3ccef01e5bc1977d976a317dab2c59569c96ab4e8c3"
+      ],
+      "status": "replayed",
+      "observation": {
+        "visible": true,
+        "observed_frames": 1,
+        "total_frames": 1,
+        "median_center_px": [
+          272.0,
+          248.0
+        ],
+        "maximum_spread_px": 0.0,
+        "median_box_area_px": 7820.0,
+        "stable": true,
+        "block_orientation_deg": -2.7263110417439975,
+        "orientation_spread_deg": 0.0,
+        "orientation_frames": 1,
+        "table_grid_roll_deg": -0.24311558216657403,
+        "grid_roll_spread_deg": 0.0,
+        "grid_roll_frames": 1,
+        "reference_gate_passed": false,
+        "reference_gate_note": "Camera gate needs at least three fresh observations"
+      },
+      "grasp": {
+        "accepted": false,
+        "reasons": [
+          "reference_gate_passed must be true",
+          "at least three valid captured frames are required"
+        ]
+      },
+      "preclose": {
+        "accepted": false,
+        "reasons": [
+          "reference_gate_passed must be true",
+          "at least three valid captured frames are required",
+          "at least three valid grid-roll frames are required"
+        ]
+      }
+    }
+  ],
+  "log_replay": {
+    "source": "results/offline_tabletop_repair_20261130/fixtures/v03-turn.json",
+    "offline": true,
+    "hardware_access": false,
+    "model_calls": false,
+    "source_sha256": "934c0e74948e27d49f3ea2b9573f1430d7f8f05bc6bcf642692dcb7d157068a6",
+    "old_status": "completed",
+    "outcome": {
+      "status": "failed",
+      "task_success_verified": false,
+      "physical_flow_completed": false,
+      "physical_grasp_and_move_verified": false,
+      "placement_accuracy_status": "fail",
+      "grip_visual_confirmed": false,
+      "independent_lift_verified": false,
+      "object_displacement_verified": false,
+      "placement_accuracy_verified": false,
+      "release_verified": true,
+      "returned_to_standby": true,
+      "unverified_reasons": [
+        "grip_visual_confirmed",
+        "independent_lift_verified",
+        "object_displacement_verified",
+        "placement_accuracy_verified"
+      ],
+      "initial_object_xy_mm": [
+        116.44892703929352,
+        22.672574704804443
+      ],
+      "expected_delta_mm": [
+        50.0,
+        0.0
+      ],
+      "measured_delta_mm": [
+        -5.130110413082889,
+        -27.685531632560078
+      ],
+      "placement_error_mm": [
+        -55.13011041308289,
+        -27.685531632560078
+      ],
+      "placement_error_norm_mm": 61.69131005203403,
+      "initial_uncertainty_mm": 6.407396543132726,
+      "final_uncertainty_mm": 8.49264367627906,
+      "measurement_uncertainty_mm": 14.900040219411785,
+      "uncertainty_method": "sum of start and end bounds; no bias cancellation assumed",
+      "error_plus_uncertainty_mm": 76.5913502714458,
+      "placement_error_lower_bound_mm": 46.79126983262224
+    },
+    "status": "replayed",
+    "source_localizations": {
+      "initial": {
+        "utc": "2026-11-30T00:25:50.326872+00:00",
+        "monotonic_s": 1390107.171,
+        "kind": "fixed_localization",
+        "label": "turn-start",
+        "object_xy_mm": [
+          116.44892703929352,
+          22.672574704804443
+        ],
+        "uncertainty_mm": 6.407396543132726,
+        "paper_xy_mm": [
+          -156.35141713697485,
+          -30.78094379440869
+        ],
+        "frame_spread_mm": 0.4073965431327255
+      },
+      "final": {
+        "utc": "2026-11-30T00:35:57.958179+00:00",
+        "monotonic_s": 1390714.812,
+        "kind": "fixed_localization",
+        "label": "turn-final",
+        "object_xy_mm": [
+          111.31881662621063,
+          -5.012956927755633
+        ],
+        "uncertainty_mm": 8.49264367627906,
+        "paper_xy_mm": [
+          -162.05434088328798,
+          -3.2101780319226028
+        ],
+        "frame_spread_mm": 2.49264367627906
+      }
+    },
+    "evidence_policy": {
+      "grip": "only the historical explicit grip_visual_confirmed field; missing means false",
+      "lift": "false: encoder FK lift events do not independently prove physical lift",
+      "release": "presence of the historical object_released event",
+      "standby": "presence of the historical standby_verified event"
+    },
+    "tool_target_comparison": {
+      "locked_object_waypoints_mm": [
+        [
+          166.44892703929352,
+          22.672574704804443
+        ]
+      ],
+      "old_locked_tool_waypoints": {
+        "utc": "2026-11-30T00:31:22.121009+00:00",
+        "monotonic_s": 1390438.968,
+        "kind": "locked_tool_waypoints",
+        "transport_origin_xy_mm": [
+          119.36481711001497,
+          25.711714391994665
+        ],
+        "waypoints": [
+          [
+            169.36481711001497,
+            25.711714391994665
+          ]
+        ]
+      },
+      "current_tool_from_object_xy_mm": [
+        -1.75605182649018,
+        3.912229089002485
+      ],
+      "recomputed_tool_waypoints_mm": [
+        [
+          164.69287521280333,
+          26.584803793806927
+        ]
+      ],
+      "old_minus_recomputed_mm": [
+        [
+          4.671941897211639,
+          -0.8730894018122619
+        ]
+      ],
+      "meaning": "Recomputed using the current fixed grasp offset and original object targets; not historical physical ground truth and not proof that the current offset was valid for this recorded grasp orientation"
+    }
+  },
+  "lift_baseline_replay": {
+    "source": "results/real_voice_e2e_20261130/summary.json",
+    "offline": true,
+    "hardware_access": false,
+    "model_calls": false,
+    "source_sha256": "c121027a7685325b84a586a3f05656dce1c617ef1537e6d88539fc0d7a2e1ffa",
+    "status": "replayed",
+    "old_status": "development_end_to_end_completed_with_one_automaticity_break",
+    "recorded_pre_lift_tool_xy_mm": [
+      252.6245682006852,
+      3.117867088898819
+    ],
+    "recorded_lift_xy_delta_mm": [
+      3.401137943052504,
+      -0.2634597302694388
+    ],
+    "requested_delta_mm": [
+      0.0,
+      10.0
+    ],
+    "assumed_object_origin_for_comparison_mm": [
+      254.38062002717538,
+      -0.794362000103666
+    ],
+    "current_tool_from_object_xy_mm": [
+      -1.75605182649018,
+      3.912229089002485
+    ],
+    "old_post_lift_origin_tool_target_mm": [
+      256.0257061437377,
+      12.85440735862938
+    ],
+    "locked_pre_lift_origin_tool_target_mm": [
+      252.6245682006852,
+      13.11786708889882
+    ],
+    "old_minus_locked_target_mm": [
+      3.401137943052504,
+      -0.2634597302694388
+    ],
+    "induced_target_shift_norm_mm": 3.4113267707953545,
+    "meaning": "Counterfactual target-rule comparison using recorded FK lift drift. The object origin is algebraically constructed from pre-lift FK and the current fixed offset, not measured. This is not a reconstruction of the historical object path or a claim about historical physical placement accuracy."
+  }
+}

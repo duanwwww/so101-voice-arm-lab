@@ -1,74 +1,29 @@
-# Astra 接管提示卡（2026-11-30 12:31）
+# Astra 接管卡（2026-11-30）
 
-## 当前目标
+目标：修好任意新位置蓝块的自动抓放，先离线、再现场复测。当前没有硬件可用，8783 本轮服务已停止；历史电机状态不能视为现在仍有效。
 
-继续调试并真机完成 V01：复用已有语音“把蓝色木块向前移动 1 厘米”，走完整链路
-`SenseVoice → SJTU DeepSeek → 固定/腕部视觉 → SO-101 抓取 → +X 10 mm → 放置 → 复位`。
+## 已修与证据
 
-不要把“程序 completed”当成功。必须按文末递进清单，以编码器、夹爪接触/抬升证据和最终固定相机木块位移共同判定。
+- XY 目标保留持力偏差：`goal_new=goal_old+(q_IK−q_actual)`。retry04 肘关节原应 +2 raw，旧程序却写 +53 raw；原始读数已内嵌在 `tests/test_tabletop_motion_replay.py`。
+- 撤回过度视觉阻断；下降/复位不要求蓝块可见，网格角度独立提取，腕部先转正。新图保存 PNG。
+- 搬运基准锁定原物块目标；缺图不能冒充夹持证据，`execution_completed` 与 `task_success_verified` 分开。
+- 本机 127 项离线回归通过。常量偏差假总线的两段 FK 误差为 0.189/0.416 mm，仅证明软件换算；第二段实机肘/腕不响应仍待查。retry05 初始定位失败来自人手遮挡，未抓放。
 
-## 现场与进程状态
+## 立即开始
 
-- 项目：`D:\Learning\HW\Myron\LeRobot\voice_arm_lab`
-- 机械臂：SO-101 follower，`COM11`，ID `voice_arm_so101_20261129_b`
-- 流水线网页 `8783` 已停止；不要接着写旧进程，修改后重新启动。
-- 固定相机预期为 `http://127.0.0.1:8782/stream.mjpg`。
-- 腕部相机预期为 `http://127.0.0.1:8780/stream.mjpg`。
-- 机械臂最后为开爪、空载、六轴保持；最后可靠 FK 约 `[224.55, -4.65, 33.47] mm`。
-- 上一轮没有闭爪，蓝色木块没有被搬动。
-- SJTU Key 只在被 Git 忽略的 `.env`，不得打印或写入文档/日志。
-
-## 本轮已经修复
-
-1. `move_z` 的 IK 回退序列改为 `6.25 → 5 → 3 mm`，适配当前姿态的种子敏感问题。
-2. `recover_known_body_hold` 从新鲜编码器反馈开始插值，不再从越界的旧 goal 开始。
-3. 所有笛卡尔动作要求编码器 FK 终点误差 `≤5 mm`；水平动作另要求 Z 漂移 `≤3 mm`。
-4. 低位 `refined-hover` 恢复 1 倍速；高位空爪粗下降、粗定位和复位保留 2 倍速。
-5. 85 项针对性回归测试已通过。
-
-## 上一次真机结果与根因
-
-运行目录：
-`outputs/hardware/20261130/original-pipeline-retry-04/1b7826df-6a2b-4a34-a77b-dc3937cd3a56`
-
-- 语音转写和 DeepSeek JSON 正确：`+X 10 mm`。
-- 成功接管、下降到工作高度，固定相机粗定位误差约 `3.8 mm`。
-- 旧执行回执只等“关节目标斜坡写完”，未等真实编码器到位：
-  - 请求 `[-0.28, -4.24, 0] mm`，实际 `[-4.20, -1.75, -5.34] mm`，终点误差 `7.05 mm`。
-  - 请求 `[+3.91, -2.49, 0] mm`，实际 `[-7.02, +0.10, -11.70] mm`，终点误差 `16.22 mm`。
-- 因此低位 XY 精调越调越低，未进入闭爪。上面的严格终点回执就是针对该根因的修复。
-
-## 接管后先执行
+先执行 [README 的 clone/安装/回放命令](README.md#clone-后开始工作)。完整回归：
 
 ```powershell
-cd D:\Learning\HW\Myron\LeRobot\voice_arm_lab
-uv run --frozen python -m unittest tests.test_hold_session_v2_local tests.test_tabletop_turn_runtime tests.test_real_transfer_once tests.test_tabletop_mapping tests.test_tabletop_turn_web tests.test_locked_case_runner -q
-uv run --frozen --env-file .env python -m scripts.run_tabletop_pipeline serve --out outputs/hardware/20261130/original-pipeline-retry-05
+uv run --frozen --no-sync python -m unittest tests.test_hold_session_v2_local tests.test_tabletop_turn_runtime tests.test_tabletop_motion_replay tests.test_tabletop_offline_flow tests.test_tabletop_evidence tests.test_tabletop_outcome tests.test_real_transfer_once tests.test_tabletop_mapping tests.test_tabletop_turn_web tests.test_locked_case_runner tests.test_real_voice_turn_once -q
 ```
 
-在另一个终端复用同一段真实语音：
+干净副本执行此命令：91 项通过、36 项因缺少相邻课程 `control.py/so101_core.py` 跳过，不算通过真机控制。公开回放样本在 `results/offline_tabletop_repair_20261130/` 和 `results/real_voice_e2e_20261130/`；`outputs/`、密钥、权重、现场标定不随 clone 提供。
 
-```powershell
-curl.exe -sS -X POST -F "case_id=V01" -F "audio=@outputs/hardware/20261130/original-pipeline-manual/76200122-e315-4be4-9081-ec76e04e2243/input.audio;type=audio/webm" http://127.0.0.1:8783/api/turn
-```
+## 下一步
 
-监控：
+1. **离线视觉**：标注现有及新增角度/光照样本，改进顶面几何定位；分别报告取点误差、映射误差，遮挡不强行取点。
+2. **离线配置**：接入本轮相机/桌面/工具标定与抓取参考，替换历史常量；补独立离桌证据。现有旧映射不确定度 6 mm，不能通过 5 mm 总误差验收。
+3. **现场控制**：按 [hardware.md 第 17 节](docs/hardware.md#17-下次到教室重新配置校准与验收清单)校准，先空爪验证差量补偿、XY 保高和肘/腕响应，再测抓放。
+4. **完整验收**：文字 → 语音 V01（前移 10 mm）→ 非示教位置/朝向。逐阶段记录接近、下降、对齐、夹持离桌、搬运、放置、归位及实际位移。
 
-```powershell
-curl.exe -sS http://127.0.0.1:8783/api/state
-```
-
-不要并发发送第二条运动。若仍失败，先读新回合的 `pipeline/turn.json` 和对应 `bridge-*.json`；不要放宽 IK/标定关节范围，也不要重新引入低位二倍速。
-
-## 每次实验结束必须这样汇报
-
-- [ ] 接管机械臂
-- [ ] 成功移动到目标木块上方
-- [ ] 成功下降高度
-- [ ] 成功对齐
-- [ ] 成功夹住并抬升
-- [ ] 成功携带木块移动
-- [ ] 成功放置木块
-- [ ] 成功完成任务
-
-这些项目是递进关系：前一项失败，后续项全部不勾选。每个勾选项附一条关键数值或视觉证据。
+继续使用课程 `ArmModel/RealController`；修定位和执行根因，不再堆停止/重试。尚无独立离桌证据提供者，因此流程走完可能是 `unverified`。历史预对准入口 `scripts.run_real_voice_turn_once` 保留，不能冒充任意摆位流程。
